@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cxmes806gltgr"
-path="res://.godot/imported/Spadaccino.glb-7916340ffc1df648b35a385fbe1f95a8.scn"
+path="res://.godot/imported/Humanoid.glb-aaea09f3317531ec5717f77f636ebb21.scn"
 
 [deps]
 
-source_file="res://spadaccino/Spadaccino.glb"
-dest_files=["res://.godot/imported/Spadaccino.glb-7916340ffc1df648b35a385fbe1f95a8.scn"]
+source_file="res://humanoid/Humanoid.glb"
+dest_files=["res://.godot/imported/Humanoid.glb-aaea09f3317531ec5717f77f636ebb21.scn"]
 
 [params]
 

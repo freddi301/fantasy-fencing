@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d0vbufm7rck1p"
-path="res://.godot/imported/Spadaccino.blend-b59e46fa3893f2fcbde551ff451355cf.scn"
+path="res://.godot/imported/Humanoid.blend-176a651282b46bd8c9f14769dad9d63a.scn"
 
 [deps]
 
-source_file="res://spadaccino/Spadaccino.blend"
-dest_files=["res://.godot/imported/Spadaccino.blend-b59e46fa3893f2fcbde551ff451355cf.scn"]
+source_file="res://humanoid/Humanoid.blend"
+dest_files=["res://.godot/imported/Humanoid.blend-176a651282b46bd8c9f14769dad9d63a.scn"]
 
 [params]
 
