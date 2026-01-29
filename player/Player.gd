@@ -21,7 +21,8 @@ func _physics_process(delta: float) -> void:
 	humanoid.scheduled_global_move = cameraPivot.global_basis * -move_delta
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A):
 		humanoid.scheduledAttackAFromRight = true
-		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
+		if humanoid.playback.get_current_node() == "Idle Guard A":
+			targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledAttackAFromRight = false
 	

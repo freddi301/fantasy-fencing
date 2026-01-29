@@ -4,7 +4,7 @@ const HumanoidType = preload("res://humanoid/Humanoid.gd")
 @onready var humanoid: HumanoidType = $Humanoid
 
 func _process(delta: float) -> void:
-	if !humanoid.animation_player.is_playing():
+	if humanoid.playback.get_current_node() == "Idle Guard A":
 		var humanoids = get_tree().get_nodes_in_group("humanoids")
 		for other in humanoids:
 			if other != humanoid:

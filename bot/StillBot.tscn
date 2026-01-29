@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://k0ib2215thgb"]
+
+[ext_resource type="PackedScene" uid="uid://0yn225nirlna" path="res://humanoid/Humanoid.tscn" id="1_xt2p3"]
+
+[node name="StillBot" type="Node3D" unique_id=297457663]
+
+[node name="Humanoid" parent="." unique_id=626666122 instance=ExtResource("1_xt2p3")]
