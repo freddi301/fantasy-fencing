@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
-[ext_resource type="PackedScene" uid="uid://cb6f5g20ehbwn" path="res://bot/Bot.tscn" id="2_rpqi1"]
 [ext_resource type="PackedScene" uid="uid://dd6xx5dxrtmjq" path="res://player/Player.tscn" id="2_x4av3"]
+[ext_resource type="Script" uid="uid://y4sv2swx5rfk" path="res://humanoid/CollisionResolver.gd" id="3_rpqi1"]
+[ext_resource type="PackedScene" uid="uid://0yn225nirlna" path="res://humanoid/Humanoid.tscn" id="3_uxrcv"]
+[ext_resource type="PackedScene" uid="uid://cb6f5g20ehbwn" path="res://bot/RandomBot.tscn" id="4_uxrcv"]
+[ext_resource type="PackedScene" uid="uid://b5g6thy1ycooj" path="res://bot/ReactiveBot.tscn" id="5_rf2cd"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1305s"]
 albedo_color = Color(0.5931336, 0.59313357, 0.59313357, 1)
@@ -10,27 +13,27 @@ albedo_color = Color(0.5931336, 0.59313357, 0.59313357, 1)
 material = SubResource("StandardMaterial3D_1305s")
 size = Vector2(10, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3mqji"]
-albedo_color = Color(0.8574386, 0.4480446, 0.84306175, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_x4av3"]
-material = SubResource("StandardMaterial3D_3mqji")
-size = Vector3(0.5, 1, 0.5)
-
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=1311751618]
 mesh = SubResource("PlaneMesh_3mqji")
 
-[node name="Cube" type="MeshInstance3D" parent="." unique_id=2113171983]
-transform = Transform3D(0.9092143, 0, 0.4163284, 0, 1, 0, -0.4163284, 0, 0.9092143, 0.8497503, 0.58828634, -0.91435814)
-mesh = SubResource("BoxMesh_x4av3")
-
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=967104390]
-transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.637693, 0.7702908, 0, -0.7702908, 0.637693, 0, 0, 0)
 
-[node name="Player1" parent="." unique_id=1381691011 instance=ExtResource("2_x4av3")]
+[node name="Characters" type="Node3D" parent="." unique_id=2053539535]
+
+[node name="Player1" parent="Characters" unique_id=1381691011 instance=ExtResource("2_x4av3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060284853, 0, 0.21186578)
 
-[node name="Bot1" parent="." unique_id=707633287 instance=ExtResource("2_rpqi1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9753194, 0, 2.6582594)
+[node name="Humanoid" parent="Characters" unique_id=626666122 instance=ExtResource("3_uxrcv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7136168, 0, 0.47169155)
+
+[node name="Bot" parent="Characters" unique_id=707633287 instance=ExtResource("4_uxrcv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.230256)
+
+[node name="ReactiveBot" parent="Characters" unique_id=787812611 instance=ExtResource("5_rf2cd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.150449, -2.3841858e-07, -3.9110084)
+
+[node name="CollisionResolver" type="Node" parent="." unique_id=1035626663]
+script = ExtResource("3_rpqi1")

@@ -6,7 +6,10 @@ extends Node3D
 @onready var root_bone_idx := skeleton.find_bone("root")
 @onready var last_root_bone_position := get_root_bone_position()
 
+var move_speed = 1.2
+
 func _ready() -> void:
+	add_to_group("humanoids")
 	animation_player.play("Guard A Right")
 	
 func _physics_process(delta: float) -> void:
@@ -18,7 +21,7 @@ func _physics_process(delta: float) -> void:
 			last_root_bone_position = Vector3.ZERO
 			animation_player.play("Attack A From Right")
 			scheduledAttackAFromRight = false
-		model.global_position += scheduled_global_move
+		model.global_position += scheduled_global_move * move_speed
 	
 	# root movement extraction must happen after animation start
 	# otherwise there is a 1 frame glitch
