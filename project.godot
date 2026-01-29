@@ -11,8 +11,16 @@ config_version=5
 [application]
 
 config/name="Fantasy Fencing"
+run/main_scene="uid://bjulntxh1lu1"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
+
+[input]
+
+prova={
+"deadzone": 0.2,
+"events": []
+}
 
 [physics]
 

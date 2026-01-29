@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dd6xx5dxrtmjq"]
+
+[ext_resource type="Script" uid="uid://iygnn26r2gxk" path="res://spadaccino/Spadaccino.gd" id="1_k11pu"]
+[ext_resource type="PackedScene" uid="uid://cxmes806gltgr" path="res://spadaccino/Spadaccino.glb" id="2_oyfik"]
+
+[node name="Node3D" type="Node3D" unique_id=1381691011]
+script = ExtResource("1_k11pu")
+
+[node name="Spadaccino" parent="." unique_id=79524422 instance=ExtResource("2_oyfik")]
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1090574618]
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1135675215]
+transform = Transform3D(-1, 5.0143647e-08, -7.161255e-08, 0, 0.81915206, 0.57357645, 8.742278e-08, 0.57357645, -0.81915206, 0, 2.5, -1)

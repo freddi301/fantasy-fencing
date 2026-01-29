@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bjulntxh1lu1"]
+
+[ext_resource type="PackedScene" uid="uid://dd6xx5dxrtmjq" path="res://spadaccino/Spadaccino.tscn" id="1_3mqji"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1305s"]
+albedo_color = Color(0.5931336, 0.59313357, 0.59313357, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_3mqji"]
+material = SubResource("StandardMaterial3D_1305s")
+size = Vector2(10, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3mqji"]
+albedo_color = Color(0.8574386, 0.4480446, 0.84306175, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x4av3"]
+material = SubResource("StandardMaterial3D_3mqji")
+size = Vector3(0.5, 1, 0.5)
+
+[node name="Node3D" type="Node3D" unique_id=680195812]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1311751618]
+mesh = SubResource("PlaneMesh_3mqji")
+
+[node name="Cube" type="MeshInstance3D" parent="." unique_id=2113171983]
+transform = Transform3D(0.9092143, 0, 0.4163284, 0, 1, 0, -0.4163284, 0, 0.9092143, 0.8497503, 0.58828634, -0.91435814)
+mesh = SubResource("BoxMesh_x4av3")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=967104390]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="Node3D" parent="." unique_id=1381691011 instance=ExtResource("1_3mqji")]
