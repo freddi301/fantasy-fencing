@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
-[ext_resource type="PackedScene" uid="uid://0yn225nirlna" path="res://humanoid/Humanoid.tscn" id="1_3mqji"]
+[ext_resource type="PackedScene" uid="uid://cb6f5g20ehbwn" path="res://bot/Bot.tscn" id="2_rpqi1"]
 [ext_resource type="PackedScene" uid="uid://dd6xx5dxrtmjq" path="res://player/Player.tscn" id="2_x4av3"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1305s"]
@@ -29,8 +29,8 @@ mesh = SubResource("BoxMesh_x4av3")
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=967104390]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0)
 
-[node name="Humanoid" parent="." unique_id=626666122 instance=ExtResource("1_3mqji")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0660152, 0, -2.6858137)
-
-[node name="Node3D" parent="." unique_id=1381691011 instance=ExtResource("2_x4av3")]
+[node name="Player1" parent="." unique_id=1381691011 instance=ExtResource("2_x4av3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060284853, 0, 0.21186578)
+
+[node name="Bot1" parent="." unique_id=707633287 instance=ExtResource("2_rpqi1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9753194, 0, 2.6582594)
