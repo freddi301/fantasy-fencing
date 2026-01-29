@@ -6,7 +6,7 @@ extends Node3D
 @onready var root_bone_idx := skeleton.find_bone("root")
 @onready var last_root_bone_position := get_root_bone_position()
 
-var move_speed = 1.2
+var move_speed = 1.1
 
 func _ready() -> void:
 	add_to_group("humanoids")
