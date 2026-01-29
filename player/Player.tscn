@@ -10,5 +10,8 @@ script = ExtResource("1_k11pu")
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1090574618]
 
-[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1135675215]
-transform = Transform3D(-1, 5.0143647e-08, -7.161255e-08, 0, 0.81915206, 0.57357645, 8.742278e-08, 0.57357645, -0.81915206, 0, 2.5, -1)
+[node name="Arm" type="Node3D" parent="CameraPivot" unique_id=429112581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4079692, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/Arm" unique_id=1135675215]
+transform = Transform3D(-1, 5.0143644e-08, -7.161254e-08, -1.1223347e-08, 0.73873776, 0.67399293, 8.669935e-08, 0.67399293, -0.73873776, 0, 1.5798507, -1.1073332)

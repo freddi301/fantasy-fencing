@@ -10,14 +10,15 @@ var move_speed = 1.1
 
 func _ready() -> void:
 	add_to_group("humanoids")
-	playback.travel("Attack A")
+	playback.travel("Idle Guard A")
 
 var skip_pos_update = false
 
 func _physics_process(delta: float) -> void:
 
-	if scheduledAttackAFromRight:
+	if scheduledAttackA:
 		playback.travel("Attack A")
+		scheduledAttackA = false
 		
 	if playback.get_current_node() == "Idle Guard A":
 		if !scheduled_global_direction.is_equal_approx(Vector3.ZERO):
@@ -48,4 +49,4 @@ func _physics_process(delta: float) -> void:
 var scheduled_global_move: Vector3 = Vector3.ZERO
 var scheduled_global_direction: Vector3 = Vector3.FORWARD
 
-var scheduledAttackAFromRight: bool = false
+var scheduledAttackA: bool = false

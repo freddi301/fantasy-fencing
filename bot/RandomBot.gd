@@ -10,4 +10,4 @@ func _process(delta: float) -> void:
 			0,
 			randf() -0.5,
 		).normalized()
-		humanoid.scheduledAttackAFromRight = true
+		humanoid.scheduledAttackA = true

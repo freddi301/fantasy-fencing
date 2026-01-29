@@ -11,6 +11,6 @@ func _process(delta: float) -> void:
 				var thisHumanoid := humanoid as HumanoidType
 				var otherHumanoid := other as HumanoidType
 				var direction = thisHumanoid.model.global_position - otherHumanoid.model.global_position
-				if direction.length() < 2.0:
+				if direction.length() < 2.5:
 					humanoid.scheduled_global_direction = direction.normalized()
-					humanoid.scheduledAttackAFromRight = true
+					humanoid.scheduledAttackA = true
