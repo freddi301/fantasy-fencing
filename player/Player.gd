@@ -40,5 +40,24 @@ func _process(delta: float) -> void:
 		cameraPivot.rotate_y(-input_rotate * delta * 3.0)
 		targetCameraPivotGlobalBasis = cameraPivot.global_basis
 	else:
+		if humanoid.playback.get_current_node() == "Idle Guard A":
+			camera_to_nearby_enemies()
 		cameraPivot.global_transform.basis = cameraPivot.global_transform.basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
 	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
+
+func camera_to_nearby_enemies():
+	var humanoids = get_tree().get_nodes_in_group("humanoids")
+	var weighted_sum = Vector3.ZERO
+	var total_weight = 0.0
+	for other in humanoids:
+		if other != humanoid:
+			var otherHumanoid := other as HumanoidType
+			var direction = humanoid.model.global_position - otherHumanoid.model.global_position
+			var dist = direction.length()
+			if dist < 10.0:
+				var weight = 1.0 / pow(dist, 2)
+				weighted_sum += otherHumanoid.model.global_position * weight
+				total_weight += weight
+	if total_weight > 0.0:
+		var weighted_center = weighted_sum / total_weight
+		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - weighted_center).normalized())
