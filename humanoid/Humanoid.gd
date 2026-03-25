@@ -16,7 +16,10 @@ var skip_pos_update = false
 
 func _physics_process(delta: float) -> void:
 
-	if scheduledAttackA:
+	if scheduledParryA && can_move():
+		playback.travel("Parry A")
+		scheduledParryA = false
+	elif scheduledAttackA && can_move():
 		playback.travel("Attack A")
 		scheduledAttackA = false
 		
@@ -53,6 +56,7 @@ var scheduled_global_move: Vector3 = Vector3.ZERO
 var scheduled_global_direction: Vector3 = Vector3.FORWARD
 
 var scheduledAttackA: bool = false
+var scheduledParryA: bool = false
 
 func can_move():
 	var action = playback.get_current_node()

@@ -35,10 +35,16 @@ func _physics_process(delta: float) -> void:
 			if direction.length() < 3.0:
 				humanoid.scheduled_global_direction = -direction.normalized()
 	humanoid.scheduled_global_move = cameraPivot.global_basis * -stepped_input_direction
+	
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B):
+		humanoid.scheduledParryA = true
+		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
+	else:
+		humanoid.scheduledParryA = false
+	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A):
-		if humanoid.playback.get_current_node() == "Idle Guard A":
-			humanoid.scheduledAttackA = true
-			targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
+		humanoid.scheduledAttackA = true
+		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledAttackA = false
 		
