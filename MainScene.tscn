@@ -1,23 +1,52 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
 [ext_resource type="PackedScene" uid="uid://catlh6ob0ktfk" path="res://bot/BotGang.tscn" id="1_rpqi1"]
+[ext_resource type="VoxelGIData" uid="uid://0bmddrio0mnu" path="res://MainScene.VoxelGI_data.res" id="1_uxrcv"]
 [ext_resource type="Script" uid="uid://y4sv2swx5rfk" path="res://humanoid/CollisionResolver.gd" id="3_rpqi1"]
 [ext_resource type="Script" uid="uid://chwexy6tnsgh3" path="res://player/PlayerSpawner.gd" id="3_uxrcv"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1305s"]
-albedo_color = Color(0.5931336, 0.59313357, 0.59313357, 1)
+[sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_uxrcv"]
+
+[sub_resource type="Sky" id="Sky_rf2cd"]
+sky_material = SubResource("PhysicalSkyMaterial_uxrcv")
+
+[sub_resource type="Environment" id="Environment_uxrcv"]
+background_mode = 2
+sky = SubResource("Sky_rf2cd")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 4
+ssr_enabled = true
+ssao_enabled = true
+ssil_enabled = true
+glow_enabled = true
+
+[sub_resource type="CameraAttributesPhysical" id="CameraAttributesPhysical_rf2cd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpqi1"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3mqji"]
-material = SubResource("StandardMaterial3D_1305s")
-size = Vector2(10, 10)
+material = SubResource("StandardMaterial3D_rpqi1")
+size = Vector2(20, 20)
 
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
-[node name="Ground" type="MeshInstance3D" parent="." unique_id=1311751618]
-mesh = SubResource("PlaneMesh_3mqji")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=96092614]
+environment = SubResource("Environment_uxrcv")
+camera_attributes = SubResource("CameraAttributesPhysical_rf2cd")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=967104390]
-transform = Transform3D(1, 0, 0, 0, 0.637693, 0.7702908, 0, -0.7702908, 0.637693, 0, 0, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1406316612]
+transform = Transform3D(1, 0, 0, 0, 0.37670937, 0.9263315, 0, -0.9263315, 0.37670937, 0, 0, 0)
+shadow_enabled = true
+
+[node name="VoxelGI" type="VoxelGI" parent="." unique_id=1795617254]
+transform = Transform3D(1, 0, 0, 0, 0.6376929, 0.7702907, 0, -0.7702907, 0.6376929, 0, 0, 0)
+visible = false
+data = ExtResource("1_uxrcv")
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1311751618]
+gi_mode = 2
+mesh = SubResource("PlaneMesh_3mqji")
 
 [node name="Characters" type="Node3D" parent="." unique_id=2053539535]
 
@@ -26,5 +55,5 @@ transform = Transform3D(1, 0, 0, 0, 0.637693, 0.7702908, 0, -0.7702908, 0.637693
 [node name="CollisionResolver" type="Node" parent="." unique_id=1035626663]
 script = ExtResource("3_rpqi1")
 
-[node name="Node" type="Node" parent="." unique_id=1460220952]
+[node name="PlayerSpawner" type="Node" parent="." unique_id=1460220952]
 script = ExtResource("3_uxrcv")

@@ -9,7 +9,9 @@
 resource_name = "Weapon"
 cull_mode = 2
 albedo_color = Color(0.9063355, 0.43483806, 0, 1)
-roughness = 0.5
+metallic = 0.8
+roughness = 0.2
+proximity_fade_distance = 0.01
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_go23s"]
 _surfaces = [{
@@ -122,7 +124,7 @@ script = ExtResource("1_k11pu")
 
 [node name="Humanoid" parent="." unique_id=273057563 instance=ExtResource("2_oyfik")]
 
-[node name="Skeleton3D" parent="Humanoid/rig" parent_id_path=PackedInt32Array(273057563, 783061379) index="0" unique_id=1231946159]
+[node name="Skeleton3D" parent="Humanoid/rig" parent_id_path=PackedInt32Array(273057563, 958538754) index="0" unique_id=1202330731]
 bones/0/position = Vector3(0, 1.0836, -0.03318931)
 bones/1/position = Vector3(0.015122031, 0.022818439, -0.1018914)
 bones/1/rotation = Quaternion(0, 0, -0.32922596, 0.9442512)
@@ -381,15 +383,18 @@ bones/705/position = Vector3(-0.20545684, 0.12961602, 0.4579848)
 bones/705/rotation = Quaternion(0.9253861, -0.264521, 0.26452097, 0.060976066)
 bones/705/scale = Vector3(1, 21.517153, 0.99999994)
 
-[node name="weapon" parent="Humanoid" index="1" unique_id=979722398]
+[node name="body" parent="Humanoid/rig/Skeleton3D" index="0" unique_id=2121064494]
+gi_mode = 2
+
+[node name="weapon" parent="Humanoid" index="1" unique_id=330516184]
 transform = Transform3D(-0.9698069, 0.051663533, -0.23833759, 0.08665033, 0.9865307, -0.1387378, 0.22795968, -0.15520091, -0.96122164, -0.310834, 1.3546945, 0.18204254)
 visible = false
 
-[node name="torso hitbox" parent="Humanoid" index="2" unique_id=952026462]
+[node name="torso hitbox" parent="Humanoid" index="2" unique_id=491334245]
 transform = Transform3D(0.5060145, -0.17348571, -0.8448977, 0.09342036, 0.9848241, -0.14626725, 0.857451, -0.0049172863, 0.51454234, -0.0071363887, 1.1910086, -0.027968466)
 visible = false
 
-[node name="attack a sword hitbox" parent="Humanoid" index="3" unique_id=1657820799]
+[node name="attack a sword hitbox" parent="Humanoid" index="3" unique_id=736079727]
 visible = false
 
 [node name="BoneAttachment3D" type="BoneAttachment3D" parent="." unique_id=1313552866]
@@ -401,6 +406,7 @@ external_skeleton = NodePath("../Humanoid/rig/Skeleton3D")
 
 [node name="weapon" type="MeshInstance3D" parent="BoneAttachment3D" unique_id=90728003]
 transform = Transform3D(0.9415111, -0.010313179, -0.33682415, -0.33682418, -0.059391215, -0.939693, -0.010313166, 0.99818176, -0.05939117, -0.045932055, 0.16592824, -0.01930046)
+gi_mode = 2
 mesh = SubResource("ArrayMesh_n5cnb")
 
 [node name="Area3D" type="Area3D" parent="BoneAttachment3D" unique_id=1746309112 node_paths=PackedStringArray("humanoid")]
