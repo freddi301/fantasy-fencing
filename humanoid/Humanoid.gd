@@ -20,9 +20,12 @@ func _physics_process(delta: float) -> void:
 		playback.travel("Attack A")
 		scheduledAttackA = false
 		
-	if playback.get_current_node() == "Idle Guard A":
-		if !scheduled_global_direction.is_equal_approx(Vector3.ZERO):
-			model.global_basis = Basis.looking_at(scheduled_global_direction, Vector3.UP)
+	if can_turn() && !scheduled_global_direction.is_equal_approx(Vector3.ZERO):
+		var target_basis = Basis.looking_at(scheduled_global_direction, Vector3.UP)
+		var turn_speed = 5.0  # radians per second
+		model.global_basis = model.global_basis.slerp(target_basis, clamp(turn_speed * delta, 0.0, 1.0))
+			
+	if can_move():
 		model.global_position += scheduled_global_move * move_speed * delta
 	
 	var last_anim_state = playback.get_current_node()
@@ -50,3 +53,13 @@ var scheduled_global_move: Vector3 = Vector3.ZERO
 var scheduled_global_direction: Vector3 = Vector3.FORWARD
 
 var scheduledAttackA: bool = false
+
+func can_move():
+	var action = playback.get_current_node()
+	var play_pos = playback.get_current_play_position()
+	if action == "Idle Guard A": return true
+	if action == "Attack A" && play_pos > 1.3: return true
+	return false
+	
+func can_turn():
+	return can_move()

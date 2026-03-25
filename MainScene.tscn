@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
 [ext_resource type="PackedScene" uid="uid://catlh6ob0ktfk" path="res://bot/BotGang.tscn" id="1_rpqi1"]
-[ext_resource type="VoxelGIData" path="res://MainScene.VoxelGI_data.res" id="1_uxrcv"]
+[ext_resource type="VoxelGIData" uid="uid://d30kyh8rwnymj" path="res://MainScene.VoxelGI_data.res" id="1_uxrcv"]
 [ext_resource type="Script" uid="uid://y4sv2swx5rfk" path="res://humanoid/CollisionResolver.gd" id="3_rpqi1"]
 [ext_resource type="Script" uid="uid://chwexy6tnsgh3" path="res://player/PlayerSpawner.gd" id="3_uxrcv"]
+[ext_resource type="Script" uid="uid://ia4hckhahtfd" path="res://utils/RingLimit.gd" id="5_rf2cd"]
 
 [sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_uxrcv"]
 
@@ -19,15 +20,17 @@ tonemap_mode = 4
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
+sdfgi_enabled = true
 glow_enabled = true
 
 [sub_resource type="CameraAttributesPhysical" id="CameraAttributesPhysical_rf2cd"]
+auto_exposure_scale = 0.7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpqi1"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3mqji"]
 material = SubResource("StandardMaterial3D_rpqi1")
-size = Vector2(100, 100)
+size = Vector2(20, 20)
 
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
@@ -57,3 +60,6 @@ script = ExtResource("3_rpqi1")
 
 [node name="PlayerSpawner" type="Node" parent="." unique_id=1460220952]
 script = ExtResource("3_uxrcv")
+
+[node name="RingLimit" type="Node" parent="." unique_id=168937919]
+script = ExtResource("5_rf2cd")

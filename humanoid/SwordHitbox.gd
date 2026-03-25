@@ -9,5 +9,11 @@ func _ready():
 
 func on_area_entered(area: Area3D) -> void:
 	if area.has_method("getHumanoid"):
-		if area.getHumanoid() != humanoid:
+		if area.getHumanoid() != humanoid && is_damaging_phase():
 			area.getHumanoid().get_parent().queue_free()
+
+func is_damaging_phase():
+	var action = humanoid.playback.get_current_node()
+	var play_pos = humanoid.playback.get_current_play_position()
+	if action == "Attack A" && play_pos >= 0.7 && play_pos <= 0.96: return true
+	return false

@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		humanoid.scheduledAttackA = false
 	
-func apply_deadzone(value: float, lower_deadzone: float = 0.2, upper_deadzone: float = 0.9) -> float:
+func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: float = 0.9) -> float:
 	var abs_value := absf(value)
 	if abs_value < lower_deadzone: return 0.0
 	if abs_value > upper_deadzone: return sign(value) * 1.0
@@ -39,8 +39,7 @@ func _process(delta: float) -> void:
 		cameraPivot.rotate_y(-input_rotate * delta * 3.0)
 		targetCameraPivotGlobalBasis = cameraPivot.global_basis
 	else:
-		if humanoid.playback.get_current_node() == "Idle Guard A":
-			camera_to_nearby_enemies()
+		camera_to_nearby_enemies()
 		cameraPivot.global_transform.basis = cameraPivot.global_transform.basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
 	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
 
