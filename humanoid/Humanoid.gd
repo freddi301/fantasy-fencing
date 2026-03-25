@@ -3,8 +3,6 @@ extends Node3D
 @onready var model: Node3D = $Humanoid
 @onready var animationTree: AnimationTree = $AnimationTree
 @onready var playback: AnimationNodeStateMachinePlayback = animationTree["parameters/playback"]
-@onready var skeleton: Skeleton3D = $Humanoid/rig/Skeleton3D
-@onready var root_bone_idx := skeleton.find_bone("root")
 
 var move_speed = 1.1
 
@@ -30,27 +28,8 @@ func _physics_process(delta: float) -> void:
 			
 	if can_move():
 		model.global_position += scheduled_global_move * move_speed * delta
-	
-	var last_anim_state = playback.get_current_node()
-	var last_root_bone_position = skeleton.get_bone_global_pose(root_bone_idx).origin
-	
-	animationTree.advance(delta)
-	
-	var cur_anim_state = playback.get_current_node()
-	var cur_root_bone_position = skeleton.get_bone_global_pose(root_bone_idx).origin
-	
-	skeleton.position = -cur_root_bone_position
-	if !skip_pos_update:
-		var root_bone_position_delta = cur_root_bone_position - last_root_bone_position
-		model.global_position += model.global_basis * root_bone_position_delta
-	else:
-		skip_pos_update = false
-	
-	# for some reason when entering new anim state, last position of previous state is set
-	# doing the check here so to skip next update without too much code
-	# do not move up
-	if cur_anim_state != last_anim_state:
-		skip_pos_update = true
+		
+	model.global_position += model.global_basis * animationTree.get_root_motion_position()
 	
 var scheduled_global_move: Vector3 = Vector3.ZERO
 var scheduled_global_direction: Vector3 = Vector3.FORWARD
@@ -62,14 +41,14 @@ func can_move():
 	var action = playback.get_current_node()
 	var play_pos = playback.get_current_play_position()
 	if action == "Idle Guard A": return true
-	if action == "Attack A" && play_pos > 1.3: return true
+	if action == "Attack A" && play_pos > 1.00: return true
 	return false
 	
 func can_turn():
 	return can_move()
 
 func get_closest_humanoid():
-	var closest
+	var closest = null
 	var humanoids = get_tree().get_nodes_in_group("humanoids")
 	for other in humanoids:
 		if other != self:

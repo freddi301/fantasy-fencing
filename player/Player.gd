@@ -29,11 +29,11 @@ func _physics_process(delta: float) -> void:
 	var stepped_input_direction := input_direction.normalized() * stepped_magnitude
 	if input_direction.length() > 0.0:
 		humanoid.scheduled_global_direction = cameraPivot.global_basis * input_direction
-		var closest_humanoid: HumanoidType = humanoid.get_closest_humanoid()
-		if closest_humanoid:
-			var direction := closest_humanoid.model.global_position - humanoid.model.global_position
-			if direction.length() < 3.0:
-				humanoid.scheduled_global_direction = -direction.normalized()
+		#var closest_humanoid: HumanoidType = humanoid.get_closest_humanoid()
+		#if closest_humanoid:
+			#var direction := closest_humanoid.model.global_position - humanoid.model.global_position
+			#if direction.length() < 3.0:
+				#humanoid.scheduled_global_direction = -direction.normalized()
 	humanoid.scheduled_global_move = cameraPivot.global_basis * -stepped_input_direction
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_B):
@@ -68,7 +68,7 @@ func camera_to_nearby_enemies():
 			var direction = humanoid.model.global_position - otherHumanoid.model.global_position
 			var dist = direction.length()
 			if dist < 10.0:
-				var weight = 1.0 / pow(dist, 2)
+				var weight = 1.0 / pow(dist, 2.2)
 				weighted_sum += otherHumanoid.model.global_position * weight
 				total_weight += weight
 	if total_weight > 0.0:
