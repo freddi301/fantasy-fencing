@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://k0ib2215thgb" path="res://bot/StillBot.tscn" id="1_p6vnc"]
 [ext_resource type="PackedScene" uid="uid://cb6f5g20ehbwn" path="res://bot/RandomBot.tscn" id="2_xgngw"]
 [ext_resource type="PackedScene" uid="uid://b5g6thy1ycooj" path="res://bot/ReactiveBot.tscn" id="3_2pvqd"]
+[ext_resource type="PackedScene" uid="uid://c44x7lhpft0x0" path="res://bot/ChasingBot.tscn" id="4_xgngw"]
 
 [node name="BotGang" type="Node3D" unique_id=1446281732]
 
@@ -14,3 +15,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.230256)
 
 [node name="ReactiveBot" parent="." unique_id=787812611 instance=ExtResource("3_2pvqd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.150449, -2.3841858e-07, -3.9110084)
+
+[node name="ChasingBot" parent="." unique_id=1986652915 instance=ExtResource("4_xgngw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.709531, 0, 3.0697188)

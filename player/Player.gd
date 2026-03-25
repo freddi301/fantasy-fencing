@@ -15,10 +15,9 @@ func _physics_process(delta: float) -> void:
 	var input_magnitude_steps := 4
 	var stepped_magnitude := ceilf(input_direction.length() * input_magnitude_steps) / input_magnitude_steps
 	var stepped_input_direction := input_direction.normalized() * stepped_magnitude
-	var move_delta := stepped_input_direction * delta
 	if input_direction.length() > 0.0:
 		humanoid.scheduled_global_direction = cameraPivot.global_basis * input_direction
-	humanoid.scheduled_global_move = cameraPivot.global_basis * -move_delta
+	humanoid.scheduled_global_move = cameraPivot.global_basis * -stepped_input_direction
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A):
 		if humanoid.playback.get_current_node() == "Idle Guard A":
 			humanoid.scheduledAttackA = true

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c44x7lhpft0x0"]
+
+[ext_resource type="Script" uid="uid://hme3ru1jehka" path="res://bot/ChasingBot.gd" id="1_8wfjh"]
+[ext_resource type="PackedScene" uid="uid://0yn225nirlna" path="res://humanoid/Humanoid.tscn" id="2_e2tb0"]
+
+[node name="ChasingBot" type="Node3D" unique_id=1986652915]
+script = ExtResource("1_8wfjh")
+
+[node name="Humanoid" parent="." unique_id=626666122 instance=ExtResource("2_e2tb0")]

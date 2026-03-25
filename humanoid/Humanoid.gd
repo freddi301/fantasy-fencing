@@ -2,7 +2,7 @@ extends Node3D
 
 @onready var model := $Humanoid
 @onready var animationTree: AnimationTree = $AnimationTree
-@onready var playback = animationTree["parameters/playback"]
+@onready var playback: AnimationNodeStateMachinePlayback = animationTree["parameters/playback"]
 @onready var skeleton: Skeleton3D = $Humanoid/rig/Skeleton3D
 @onready var root_bone_idx := skeleton.find_bone("root")
 
@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 	if playback.get_current_node() == "Idle Guard A":
 		if !scheduled_global_direction.is_equal_approx(Vector3.ZERO):
 			model.global_basis = Basis.looking_at(scheduled_global_direction, Vector3.UP)
-		model.global_position += scheduled_global_move * move_speed
+		model.global_position += scheduled_global_move * move_speed * delta
 	
 	var last_anim_state = playback.get_current_node()
 	var last_root_bone_position = skeleton.get_bone_global_pose(root_bone_idx).origin

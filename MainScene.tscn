@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
 [ext_resource type="PackedScene" uid="uid://catlh6ob0ktfk" path="res://bot/BotGang.tscn" id="1_rpqi1"]
-[ext_resource type="VoxelGIData" uid="uid://0bmddrio0mnu" path="res://MainScene.VoxelGI_data.res" id="1_uxrcv"]
+[ext_resource type="VoxelGIData" path="res://MainScene.VoxelGI_data.res" id="1_uxrcv"]
 [ext_resource type="Script" uid="uid://y4sv2swx5rfk" path="res://humanoid/CollisionResolver.gd" id="3_rpqi1"]
 [ext_resource type="Script" uid="uid://chwexy6tnsgh3" path="res://player/PlayerSpawner.gd" id="3_uxrcv"]
 
@@ -27,7 +27,7 @@ glow_enabled = true
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3mqji"]
 material = SubResource("StandardMaterial3D_rpqi1")
-size = Vector2(20, 20)
+size = Vector2(100, 100)
 
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
