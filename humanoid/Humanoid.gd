@@ -1,6 +1,6 @@
 extends Node3D
 
-@onready var model := $Humanoid
+@onready var model: Node3D = $Humanoid
 @onready var animationTree: AnimationTree = $AnimationTree
 @onready var playback: AnimationNodeStateMachinePlayback = animationTree["parameters/playback"]
 @onready var skeleton: Skeleton3D = $Humanoid/rig/Skeleton3D
@@ -63,3 +63,14 @@ func can_move():
 	
 func can_turn():
 	return can_move()
+
+func get_closest_humanoid():
+	var closest
+	var humanoids = get_tree().get_nodes_in_group("humanoids")
+	for other in humanoids:
+		if other != self:
+			if !closest:
+				closest = other
+			elif (other.model.global_position - self.model.global_position).length() < (closest.model.global_position - self.model.global_position).length():
+				closest = other
+	return closest

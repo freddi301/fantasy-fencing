@@ -6,7 +6,19 @@ const HumanoidType = preload("res://humanoid/Humanoid.gd")
 @onready var cameraPivot: Node3D = $CameraPivot
 @onready var targetCameraPivotGlobalBasis: Basis = humanoid.model.global_basis
 
+@onready var directionIndicator: Node3D = $DirectionIndicator
+
 func _physics_process(delta: float) -> void:
+	
+	var input_rotate := apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X))
+	if input_rotate != 0.0:
+		cameraPivot.rotate_y(-input_rotate * delta * 3.0)
+		targetCameraPivotGlobalBasis = cameraPivot.global_basis
+	else:
+		camera_to_nearby_enemies()
+		cameraPivot.global_transform.basis = cameraPivot.global_transform.basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
+	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
+	
 	var input_direction := Vector3(
 		apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)),
 		0,
@@ -17,6 +29,11 @@ func _physics_process(delta: float) -> void:
 	var stepped_input_direction := input_direction.normalized() * stepped_magnitude
 	if input_direction.length() > 0.0:
 		humanoid.scheduled_global_direction = cameraPivot.global_basis * input_direction
+		var closest_humanoid: HumanoidType = humanoid.get_closest_humanoid()
+		if closest_humanoid:
+			var direction := closest_humanoid.model.global_position - humanoid.model.global_position
+			if direction.length() < 3.0:
+				humanoid.scheduled_global_direction = -direction.normalized()
 	humanoid.scheduled_global_move = cameraPivot.global_basis * -stepped_input_direction
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A):
 		if humanoid.playback.get_current_node() == "Idle Guard A":
@@ -24,6 +41,9 @@ func _physics_process(delta: float) -> void:
 			targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledAttackA = false
+		
+	directionIndicator.global_position = humanoid.model.global_position
+	directionIndicator.global_basis = humanoid.model.global_basis
 	
 func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: float = 0.9) -> float:
 	var abs_value := absf(value)
@@ -31,17 +51,6 @@ func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: 
 	if abs_value > upper_deadzone: return sign(value) * 1.0
 	var scaled := (abs_value - lower_deadzone) / (upper_deadzone - lower_deadzone)
 	return scaled * sign(value)
-
-func _process(delta: float) -> void:
-	
-	var input_rotate := apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X))
-	if input_rotate != 0.0:
-		cameraPivot.rotate_y(-input_rotate * delta * 3.0)
-		targetCameraPivotGlobalBasis = cameraPivot.global_basis
-	else:
-		camera_to_nearby_enemies()
-		cameraPivot.global_transform.basis = cameraPivot.global_transform.basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
-	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
 
 func camera_to_nearby_enemies():
 	var humanoids = get_tree().get_nodes_in_group("humanoids")
