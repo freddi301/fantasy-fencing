@@ -7,7 +7,7 @@ extends Node3D
 var move_speed = 1.1
 
 var DEBUG_MOVE = false
-var DEBUG_TURN = false
+var DEBUG_TURN = true
 var DEBUG_TURN_INSTANT = true
 
 func _ready() -> void:

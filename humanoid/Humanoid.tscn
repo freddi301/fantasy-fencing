@@ -3,15 +3,7 @@
 [ext_resource type="Script" uid="uid://dwutqa2t7kmjc" path="res://humanoid/Humanoid.gd" id="1_k11pu"]
 [ext_resource type="PackedScene" uid="uid://cxmes806gltgr" path="res://humanoid/Humanoid.glb" id="2_oyfik"]
 [ext_resource type="Script" uid="uid://b12h7n73rx5e6" path="res://humanoid/SwordHitbox.gd" id="3_fk8qo"]
-[ext_resource type="Script" uid="uid://cfkphpxcypvib" path="res://humanoid/TorsoHitbox.gd" id="4_l33ll"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_l33ll"]
-radius = 0.12
-height = 1.0
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_f210b"]
-radius = 0.12
-height = 1.0
+[ext_resource type="Script" uid="uid://cfkphpxcypvib" path="res://humanoid/BodyHitbox.gd" id="4_l33ll"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l33ll"]
 animation = &"Attack A"
@@ -97,13 +89,21 @@ shadow_mesh = SubResource("ArrayMesh_mq66v")
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_l33ll"]
 points = PackedVector3Array(-0.04310454, 0.90615106, -0.09035375, -0.04310454, 0.21912909, 0.13871744, -0.04310454, -0.13488221, -0.048668303, 0.04018073, 0.15664884, -0.1320127, 0.04018073, 1.1976821, 0.055399552, 0.04018073, -0.13488221, 0.055399552, -0.04310454, 1.1976821, 0.055399552, 0.04018073, 1.1976821, -0.06949778, -0.04310454, 0.15664884, -0.1320127, 0.04018073, 0.15664884, 0.13871744, -0.04310454, -0.13488221, 0.055399552, -0.04310454, 1.1976821, -0.06949778, 0.04018073, -0.13488221, -0.048668303, 0.04018073, 1.1143317, 0.07622902, -0.04310454, 1.1143317, 0.07622902, -0.04310454, 0.15664884, 0.13871744, 0.04018073, 0.90615106, -0.09035375)
 
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_l33ll"]
+radius = 0.12
+height = 1.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_f210b"]
+radius = 0.12
+height = 1.0
+
 [node name="Humanoid" type="Node3D" unique_id=626666122]
 script = ExtResource("1_k11pu")
 
 [node name="Humanoid" parent="." unique_id=2050687358 instance=ExtResource("2_oyfik")]
 
 [node name="WeaponMesh" parent="Humanoid" index="0" unique_id=1911242247]
-transform = Transform3D(-0.99908376, -0.027755423, -0.032568455, -0.01913843, 0.97057366, -0.24004173, 0.038272556, -0.23919857, -0.9702158, -0.15269375, 1.1882507, 0.30088353)
+transform = Transform3D(-0.9990837, -0.02775542, -0.03256845, -0.019138427, 0.9705736, -0.24004172, 0.038272552, -0.23919855, -0.97021574, -0.15269375, 1.1882507, 0.30088353)
 visible = false
 
 [node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(2050687358, 532015229) index="0" unique_id=331725969]
@@ -243,20 +243,6 @@ bones/391/rotation = Quaternion(0.9825475, 0.00012015128, -0.0006346626, -0.1860
 bones/394/rotation = Quaternion(-1.7462286e-10, -1.5145195e-28, 1, -1.2407709e-24)
 bones/395/position = Vector3(-0.0983, 0.3250617, 0.85470015)
 
-[node name="Area3D" type="Area3D" parent="Humanoid" unique_id=960132691 node_paths=PackedStringArray("humanoid")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -0.99999994, 0, 0, 0.83201355, -0.035199985)
-script = ExtResource("4_l33ll")
-humanoid = NodePath("../..")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Humanoid/Area3D" unique_id=895940532]
-transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
-visible = false
-mesh = SubResource("CapsuleMesh_l33ll")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Humanoid/Area3D" unique_id=1518868071]
-transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
-shape = SubResource("CapsuleShape3D_f210b")
-
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1520728684]
 root_node = NodePath("../Humanoid")
 root_motion_track = NodePath("Armature/Skeleton3D:root")
@@ -282,5 +268,25 @@ humanoid = NodePath("../..")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BoneAttachmentHand/Area3D" unique_id=631821882]
 transform = Transform3D(1, -2.0675361e-07, -2.2351742e-08, -2.2351742e-08, 1.937151e-07, -1.0000006, 2.4214387e-07, 1.0000004, 2.3841858e-07, -0.03129877, 0.10711014, -0.05437112)
 shape = SubResource("ConvexPolygonShape3D_l33ll")
+
+[node name="BoneAttachmentTorso" type="BoneAttachment3D" parent="." unique_id=197463337]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+bone_name = "root"
+bone_idx = 0
+use_external_skeleton = true
+external_skeleton = NodePath("../Humanoid/Armature/Skeleton3D")
+
+[node name="Area3D" type="Area3D" parent="BoneAttachmentTorso" unique_id=960132691 node_paths=PackedStringArray("humanoid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052649796, 0.8608908)
+script = ExtResource("4_l33ll")
+humanoid = NodePath("../..")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BoneAttachmentTorso/Area3D" unique_id=895940532]
+transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
+mesh = SubResource("CapsuleMesh_l33ll")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoneAttachmentTorso/Area3D" unique_id=1518868071]
+transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
+shape = SubResource("CapsuleShape3D_f210b")
 
 [editable path="Humanoid"]
