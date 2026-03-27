@@ -30,12 +30,12 @@ effect_callback_type = 4
 needs_motion_vectors = false
 needs_normal_roughness = false
 script = ExtResource("1_esudv")
-shader_code = "float smoothness = 0.3;
-float strength   = 0.4;
+shader_code = "float smoothness = 0.5;  // curve shape: higher = sharper corners, lower = rounder
+float strength   = 0.5;  // darkness at corners: 0.0 = off, 1.0 = black corners
 
 vec2 uv_centered = vec2(uv) / vec2(size);
 
-float vignette = 1.0 - strength * (1.0 - 
+float vignette = 1.0 - strength * (1.0 -
     pow(uv_centered.x * (1.0 - uv_centered.x) * 4.0, smoothness) *
     pow(uv_centered.y * (1.0 - uv_centered.y) * 4.0, smoothness)
 );
