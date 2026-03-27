@@ -16,7 +16,7 @@ func _physics_process(delta: float) -> void:
 		targetCameraPivotGlobalBasis = cameraPivot.global_basis
 	elif lock_on:
 		camera_to_nearby_enemies()
-		cameraPivot.global_basis = cameraPivot.global_basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
+	cameraPivot.global_basis = cameraPivot.global_basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
 	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_STICK):
@@ -44,13 +44,18 @@ func _physics_process(delta: float) -> void:
 		cameraPivot.global_basis
 	)
 	
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B):
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_Y):
 		humanoid.scheduledParryA = true
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_X):
 		humanoid.scheduledAttackA = true
+		targetCameraPivotGlobalBasis = (humanoid.model.global_basis)
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.N:
 		humanoid.scheduledStepAForward = true
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.NE:
+		humanoid.scheduledStepAForward = true
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.S:
+		humanoid.scheduledStepABackward = true
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.SW:
 		humanoid.scheduledStepABackward = true
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.W:
 		humanoid.scheduledStepALeft = true
@@ -62,7 +67,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.SE:
 		humanoid.scheduledStepABackward = true
 		humanoid.scheduledStepARight = true
-	
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.W:
+		humanoid.scheduledTurnALeft = true
+		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction)
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.E:
+		humanoid.scheduledTurnARight = true
+		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction)
 		
 	directionIndicator.global_position = humanoid.model.global_position
 	if input_direction.length() > 0.0:

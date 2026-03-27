@@ -21,6 +21,12 @@ func _physics_process(delta: float) -> void:
 	elif scheduledAttackA:
 		playback.travel("Attack A")
 		scheduledAttackA = false
+	elif scheduledTurnALeft:
+		playback.travel("Turn A Left")
+		scheduledTurnALeft = false
+	elif scheduledTurnARight:
+		playback.travel("Turn A Right")
+		scheduledTurnARight = false
 	elif scheduledStepAForward && scheduledStepALeft:
 		playback.travel("Step A Forward Left")
 		scheduledStepAForward = false
@@ -53,7 +59,11 @@ func _physics_process(delta: float) -> void:
 	if DEBUG_MOVE:
 		model.global_position += scheduled_global_move * move_speed * delta
 		
-	model.global_position += model.global_basis * animationTree.get_root_motion_position()
+	var root_motion_rot = animationTree.get_root_motion_rotation()
+	var root_motion_pos = animationTree.get_root_motion_position()
+	model.global_basis *= Basis(fix_root_motion_rotation(root_motion_rot))
+	model.global_basis = model.global_basis.orthonormalized()  # prevent drift
+	model.global_position += model.global_basis * root_motion_pos
 	
 var scheduled_global_move: Vector3 = Vector3.ZERO
 var scheduled_global_direction: Vector3 = Vector3.FORWARD
@@ -64,6 +74,8 @@ var scheduledStepAForward: bool = false
 var scheduledStepABackward: bool = false
 var scheduledStepALeft: bool = false
 var scheduledStepARight: bool = false
+var scheduledTurnALeft: bool = false
+var scheduledTurnARight: bool = false
 
 func get_closest_humanoid():
 	var closest = null
@@ -75,3 +87,8 @@ func get_closest_humanoid():
 			elif (other.model.global_position - self.model.global_position).length() < (closest.model.global_position - self.model.global_position).length():
 				closest = other
 	return closest
+
+func fix_root_motion_rotation(q: Quaternion) -> Quaternion:
+	# Remap Blender Z-up rotation to Godot Y-up
+	# Blender (x, y, z, w) → Godot (-x, z, y, w)
+	return Quaternion(-q.x, q.z, q.y, q.w).normalized()
