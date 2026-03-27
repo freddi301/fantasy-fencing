@@ -35,53 +35,49 @@ func _physics_process(delta: float) -> void:
 		
 	humanoid.scheduled_global_move = cameraPivot.global_basis * -stepped_input_direction
 	
-	var move_direction := get_relative_cardinal_direction(
+	var move_direction := get_relative_cardinal8_direction(
 		Vector2(
-			apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)),
-			apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+			(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)),
+			(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 		),
 		humanoid.model.global_basis,
 		cameraPivot.global_basis
 	)
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_Y):
-		humanoid.scheduledParryA = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_X):
-		humanoid.scheduledAttackA = true
-	if move_direction == CardDir.N:
-		humanoid.scheduledStepAForward = true
-	if move_direction == CardDir.NE:
-		humanoid.scheduledStepAForward = true
-	if move_direction == CardDir.S:
-		humanoid.scheduledStepABackward = true
-	if move_direction == CardDir.SW:
-		humanoid.scheduledStepABackward = true
-	if move_direction == CardDir.W:
-		humanoid.scheduledStepALeft = true
-	if move_direction == CardDir.E:
-		humanoid.scheduledStepARight = true
-	if move_direction == CardDir.NW:
-		humanoid.scheduledStepAForward = true
-		humanoid.scheduledStepALeft = true
-	if move_direction == CardDir.SE:
-		humanoid.scheduledStepABackward = true
-		humanoid.scheduledStepARight = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.W:
-		humanoid.scheduledTurnALeft = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.E:
-		humanoid.scheduledTurnARight = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.NW:
-		humanoid.scheduledTurnAForward = true
-		humanoid.scheduledTurnALeft = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.NE:
-		humanoid.scheduledTurnAForward = true
-		humanoid.scheduledTurnARight = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.SW:
-		humanoid.scheduledTurnAForward = true
-		humanoid.scheduledTurnALeft = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.SE:
-		humanoid.scheduledTurnAForward = true
-		humanoid.scheduledTurnARight = true
+		humanoid.scheduled_action = "Parry A"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_X):
+		humanoid.scheduled_action = "Attack A"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir8.W:
+		humanoid.scheduled_action = "Turn A Left"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir8.E:
+		humanoid.scheduled_action = "Turn A Right"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir8.NW:
+		humanoid.scheduled_action = "Turn A Left Half"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir8.NE:
+		humanoid.scheduled_action = "Turn A Right Half"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir8.SW:
+		humanoid.scheduled_action = "Turn A Left"
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir8.SE:
+		humanoid.scheduled_action = "Turn A Right"
+	elif move_direction == CardDir8.N:
+		humanoid.scheduled_action = "Step A Forward"
+	elif move_direction == CardDir8.S:
+		humanoid.scheduled_action = "Step A Backward"
+	elif move_direction == CardDir8.E:
+		humanoid.scheduled_action = "Step A Right"
+	elif move_direction == CardDir8.W:
+		humanoid.scheduled_action = "Step A Left"
+	elif move_direction == CardDir8.NE:
+		humanoid.scheduled_action = "Step A Right"
+	elif move_direction == CardDir8.NW:
+		humanoid.scheduled_action = "Step A Forward Left"
+	elif move_direction == CardDir8.SE:
+		humanoid.scheduled_action = "Step A Backward Right"
+	elif move_direction == CardDir8.SW:
+		humanoid.scheduled_action = "Step A Left"
+	else:
+		humanoid.scheduled_action = "Stance A"
 		
 	directionIndicator.global_position = humanoid.model.global_position
 	if input_direction.length() > 0.0:
@@ -96,12 +92,13 @@ func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: 
 	var scaled := (abs_value - lower_deadzone) / (upper_deadzone - lower_deadzone)
 	return scaled * sign(value)
 
+var lock_on = false
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton:
 		if event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed:
 			lock_on = !lock_on
 
-var lock_on = false
 func camera_to_nearby_enemies():
 	var humanoids = get_tree().get_nodes_in_group("humanoids")
 	var weighted_sum = Vector3.ZERO
@@ -118,41 +115,38 @@ func camera_to_nearby_enemies():
 	if total_weight > 0.0:
 		var weighted_center = weighted_sum / total_weight
 		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - weighted_center).normalized())
+
 func camera_to_nearest_enemy():
 	var nearest = humanoid.get_closest_humanoid()
 	if nearest:
 		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - nearest.model.global_position).normalized())
 
-enum CardDir { NONE, N, NE, E, SE, S, SW, W, NW }
+enum CardDir8 { NONE, N, NE, E, SE, S, SW, W, NW }
 
-func get_cardinal_direction(input: Vector2) -> CardDir:
-	if input == Vector2.ZERO:
-		return CardDir.NONE
+func get_cardinal8_direction(input: Vector2) -> CardDir8:
 	
 	var degrees = rad_to_deg(input.angle())
 	if degrees < 0:
 		degrees += 360.0
 	
 	if degrees < 22.5 or degrees >= 337.5:
-		return CardDir.E
+		return CardDir8.E
 	elif degrees < 67.5:
-		return CardDir.SE
+		return CardDir8.SE
 	elif degrees < 112.5:
-		return CardDir.S
+		return CardDir8.S
 	elif degrees < 157.5:
-		return CardDir.SW
+		return CardDir8.SW
 	elif degrees < 202.5:
-		return CardDir.W
+		return CardDir8.W
 	elif degrees < 247.5:
-		return CardDir.NW
+		return CardDir8.NW
 	elif degrees < 292.5:
-		return CardDir.N
+		return CardDir8.N
 	else:
-		return CardDir.NE
+		return CardDir8.NE
 
-func get_relative_cardinal_direction(stick: Vector2, character_basis: Basis, camera_basis: Basis) -> CardDir:
-	if stick == Vector2.ZERO:
-		return CardDir.NONE
+func get_relative_direction(stick: Vector2, character_basis: Basis, camera_basis: Basis):
 	
 	# Build a world-space movement vector from stick, oriented to camera
 	var cam_forward = -camera_basis.z  # -Z is forward in Godot
@@ -177,4 +171,9 @@ func get_relative_cardinal_direction(stick: Vector2, character_basis: Basis, cam
 	var forward_dot = world_move.dot(char_forward)
 	var right_dot = world_move.dot(char_right)
 	
-	return get_cardinal_direction(Vector2(right_dot, -forward_dot))
+	return Vector2(right_dot, -forward_dot)
+
+func get_relative_cardinal8_direction(input: Vector2, character_basis: Basis, camera_basis: Basis) -> CardDir8:
+	if input.length() < 0.5:
+		return CardDir8.NONE
+	return get_cardinal8_direction(get_relative_direction(input, character_basis, camera_basis))
