@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
 [ext_resource type="PackedScene" uid="uid://si7dhkpyldi4" path="res://level/Graphics.tscn" id="1_rf2cd"]
-[ext_resource type="PackedScene" uid="uid://catlh6ob0ktfk" path="res://bot/BotGang.tscn" id="1_rpqi1"]
 [ext_resource type="PackedScene" uid="uid://00opbrjvdgac" path="res://level/Logic.tscn" id="2_rpqi1"]
 [ext_resource type="Shader" uid="uid://catklxcc8tnnp" path="res://level/grid.gdshader" id="3_uxrcv"]
+[ext_resource type="PackedScene" uid="uid://k0ib2215thgb" path="res://bot/StillBot.tscn" id="4_uxrcv"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rf2cd"]
 render_priority = 0
@@ -32,6 +32,5 @@ size = Vector2(100, 100)
 gi_mode = 2
 mesh = SubResource("PlaneMesh_3mqji")
 
-[node name="Characters" type="Node3D" parent="." unique_id=2053539535]
-
-[node name="BotGang" parent="Characters" unique_id=1446281732 instance=ExtResource("1_rpqi1")]
+[node name="StillBot" parent="." unique_id=297457663 instance=ExtResource("4_uxrcv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.793546, 0, 4.7198625)

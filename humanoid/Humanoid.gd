@@ -21,6 +21,14 @@ func _physics_process(delta: float) -> void:
 	elif scheduledAttackA:
 		playback.travel("Attack A")
 		scheduledAttackA = false
+	elif scheduledTurnALeft && scheduledTurnAForward:
+		playback.travel("Turn A Left Half")
+		scheduledTurnAForward = false
+		scheduledTurnALeft = false
+	elif scheduledTurnARight && scheduledTurnAForward:
+		playback.travel("Turn A Right Half")
+		scheduledTurnAForward = false
+		scheduledTurnARight = false
 	elif scheduledTurnALeft:
 		playback.travel("Turn A Left")
 		scheduledTurnALeft = false
@@ -76,6 +84,7 @@ var scheduledStepALeft: bool = false
 var scheduledStepARight: bool = false
 var scheduledTurnALeft: bool = false
 var scheduledTurnARight: bool = false
+var scheduledTurnAForward: bool = true
 
 func get_closest_humanoid():
 	var closest = null

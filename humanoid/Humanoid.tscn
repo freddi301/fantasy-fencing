@@ -64,8 +64,44 @@ animation = &"Step A Left"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_knyla"]
 animation = &"Step A Right"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wqqne"]
+animation = &"Stance A"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lp1ml"]
+animation = &"Turn A Left"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_wqqne"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_of87k"]
+graph_offset = Vector2(-357.11996, 111.359985)
+nodes/Blend2/node = SubResource("AnimationNodeBlend2_wqqne")
+nodes/Blend2/position = Vector2(53.333332, 93.333336)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_lp1ml")
+nodes/Animation/position = Vector2(-200, 106.666664)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_wqqne")
+"nodes/Animation 2/position" = Vector2(-200, 293.33334)
+node_connections = [&"output", 0, &"Blend2", &"Blend2", 0, &"Animation", &"Blend2", 1, &"Animation 2"]
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ktv5d"]
 animation = &"Turn A Left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_of87k"]
+animation = &"Stance A"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qclo4"]
+animation = &"Turn A Right"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_avvvu"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_brllm"]
+graph_offset = Vector2(-592.64014, -33.279987)
+nodes/Blend2/node = SubResource("AnimationNodeBlend2_avvvu")
+nodes/Blend2/position = Vector2(93.333336, 133.33333)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_qclo4")
+nodes/Animation/position = Vector2(-133.33333, 133.33333)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_of87k")
+"nodes/Animation 2/position" = Vector2(-120, 386.66666)
+node_connections = [&"output", 0, &"Blend2", &"Blend2", 0, &"Animation", &"Blend2", 1, &"Animation 2"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nkswb"]
 animation = &"Turn A Right"
@@ -134,13 +170,25 @@ advance_mode = 2
 switch_mode = 2
 advance_mode = 2
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_y4om7"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_cdspj"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bxlfi"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_uvpv7"]
+switch_mode = 2
+advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_kej5o"]
 "states/Attack A/node" = SubResource("AnimationNodeAnimation_l33ll")
 "states/Attack A/position" = Vector2(539.92017, -31.333334)
 "states/Parry A/node" = SubResource("AnimationNodeAnimation_mk4em")
 "states/Parry A/position" = Vector2(539.5324, -102.38004)
 "states/Stance A/node" = SubResource("AnimationNodeAnimation_f210b")
-"states/Stance A/position" = Vector2(267.33334, 114)
+"states/Stance A/position" = Vector2(262.6667, 323.3333)
 states/Start/position = Vector2(148, 114)
 "states/Step A Backward/node" = SubResource("AnimationNodeAnimation_osob3")
 "states/Step A Backward/position" = Vector2(539.0795, 152.03082)
@@ -156,10 +204,14 @@ states/Start/position = Vector2(148, 114)
 "states/Step A Right/position" = Vector2(524.91815, 302.4158)
 "states/Turn A Left/node" = SubResource("AnimationNodeAnimation_ktv5d")
 "states/Turn A Left/position" = Vector2(515.5198, 551.7725)
+"states/Turn A Left Half/node" = SubResource("AnimationNodeBlendTree_of87k")
+"states/Turn A Left Half/position" = Vector2(496.8532, 709.3485)
 "states/Turn A Right/node" = SubResource("AnimationNodeAnimation_nkswb")
 "states/Turn A Right/position" = Vector2(525.2091, 632.4392)
-transitions = ["Start", "Stance A", SubResource("AnimationNodeStateMachineTransition_mk4em"), "Stance A", "Attack A", SubResource("AnimationNodeStateMachineTransition_osob3"), "Attack A", "Stance A", SubResource("AnimationNodeStateMachineTransition_ecd73"), "Stance A", "Parry A", SubResource("AnimationNodeStateMachineTransition_kej5o"), "Parry A", "Stance A", SubResource("AnimationNodeStateMachineTransition_knyla"), "Stance A", "Step A Forward", SubResource("AnimationNodeStateMachineTransition_uv7t5"), "Stance A", "Step A Backward", SubResource("AnimationNodeStateMachineTransition_5oee0"), "Step A Forward", "Stance A", SubResource("AnimationNodeStateMachineTransition_gjgvi"), "Step A Backward", "Stance A", SubResource("AnimationNodeStateMachineTransition_368fy"), "Stance A", "Step A Left", SubResource("AnimationNodeStateMachineTransition_ktv5d"), "Stance A", "Step A Right", SubResource("AnimationNodeStateMachineTransition_nkswb"), "Step A Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_lp1ml"), "Step A Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_wqqne"), "Stance A", "Step A Forward Left", SubResource("AnimationNodeStateMachineTransition_of87k"), "Step A Forward Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_qclo4"), "Step A Backward Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_f210b"), "Stance A", "Step A Backward Right", SubResource("AnimationNodeStateMachineTransition_avvvu"), "Stance A", "Turn A Left", SubResource("AnimationNodeStateMachineTransition_brllm"), "Stance A", "Turn A Right", SubResource("AnimationNodeStateMachineTransition_d5twm"), "Turn A Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_w6c60"), "Turn A Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_d40ma")]
-graph_offset = Vector2(291.5882, 497.1952)
+"states/Turn A Right Half/node" = SubResource("AnimationNodeBlendTree_brllm")
+"states/Turn A Right Half/position" = Vector2(474.73816, 779.9655)
+transitions = ["Start", "Stance A", SubResource("AnimationNodeStateMachineTransition_mk4em"), "Stance A", "Attack A", SubResource("AnimationNodeStateMachineTransition_osob3"), "Attack A", "Stance A", SubResource("AnimationNodeStateMachineTransition_ecd73"), "Stance A", "Parry A", SubResource("AnimationNodeStateMachineTransition_kej5o"), "Parry A", "Stance A", SubResource("AnimationNodeStateMachineTransition_knyla"), "Stance A", "Step A Forward", SubResource("AnimationNodeStateMachineTransition_uv7t5"), "Stance A", "Step A Backward", SubResource("AnimationNodeStateMachineTransition_5oee0"), "Step A Forward", "Stance A", SubResource("AnimationNodeStateMachineTransition_gjgvi"), "Step A Backward", "Stance A", SubResource("AnimationNodeStateMachineTransition_368fy"), "Stance A", "Step A Left", SubResource("AnimationNodeStateMachineTransition_ktv5d"), "Stance A", "Step A Right", SubResource("AnimationNodeStateMachineTransition_nkswb"), "Step A Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_lp1ml"), "Step A Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_wqqne"), "Stance A", "Step A Forward Left", SubResource("AnimationNodeStateMachineTransition_of87k"), "Step A Forward Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_qclo4"), "Step A Backward Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_f210b"), "Stance A", "Step A Backward Right", SubResource("AnimationNodeStateMachineTransition_avvvu"), "Stance A", "Turn A Left", SubResource("AnimationNodeStateMachineTransition_brllm"), "Stance A", "Turn A Right", SubResource("AnimationNodeStateMachineTransition_d5twm"), "Turn A Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_w6c60"), "Turn A Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_d40ma"), "Turn A Left Half", "Stance A", SubResource("AnimationNodeStateMachineTransition_y4om7"), "Stance A", "Turn A Left Half", SubResource("AnimationNodeStateMachineTransition_cdspj"), "Stance A", "Turn A Right Half", SubResource("AnimationNodeStateMachineTransition_bxlfi"), "Turn A Right Half", "Stance A", SubResource("AnimationNodeStateMachineTransition_uvpv7")]
+graph_offset = Vector2(-357.7318, 596.15063)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qgf0e"]
 resource_name = "Weapon"
@@ -225,7 +277,7 @@ script = ExtResource("1_k11pu")
 [node name="Humanoid" parent="." unique_id=1246719398 instance=ExtResource("2_oyfik")]
 
 [node name="WeaponMesh" parent="Humanoid" index="0" unique_id=370202078]
-transform = Transform3D(-0.9990836, -0.027755419, -0.032568447, -0.019138426, 0.9705735, -0.24004169, 0.03827255, -0.23919852, -0.9702156, -0.15269703, 1.1881827, 0.30088407)
+transform = Transform3D(-0.9990835, -0.027755417, -0.032568447, -0.019138424, 0.9705734, -0.24004167, 0.038272545, -0.2391985, -0.97021556, -0.15269703, 1.1881827, 0.30088407)
 visible = false
 
 [node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(1246719398, 956667289) index="0" unique_id=353942447]
@@ -394,6 +446,8 @@ tree_root = SubResource("AnimationNodeStateMachine_kej5o")
 anim_player = NodePath("../Humanoid/AnimationPlayer")
 "parameters/Step A Backward Right/Blend2/blend_amount" = 0.5
 "parameters/Step A Forward Left/Blend2/blend_amount" = 0.5
+"parameters/Turn A Left Half/Blend2/blend_amount" = 0.5
+"parameters/Turn A Right Half/Blend2/blend_amount" = 0.5
 
 [node name="BoneAttachmentHand" type="BoneAttachment3D" parent="." unique_id=1027029306]
 transform = Transform3D(-0.9990838, 0.032568395, -0.027755857, -0.019138873, 0.24004187, 0.9705739, 0.03827241, 0.9702159, -0.23919867, -0.18896472, 1.2146441, 0.18515661)

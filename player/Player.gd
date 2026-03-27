@@ -15,12 +15,12 @@ func _physics_process(delta: float) -> void:
 		cameraPivot.rotate_y(-input_rotate * delta * 3.0)
 		targetCameraPivotGlobalBasis = cameraPivot.global_basis
 	elif lock_on:
-		camera_to_nearby_enemies()
+		# camera_to_nearby_enemies()
+		camera_to_nearest_enemy()
+	else:
+		targetCameraPivotGlobalBasis = humanoid.model.global_basis
 	cameraPivot.global_basis = cameraPivot.global_basis.slerp(targetCameraPivotGlobalBasis, 3.0 * delta)
 	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
-	
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_STICK):
-		lock_on = !lock_on
 		
 	var input_direction := Vector3(
 		apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)),
@@ -48,31 +48,40 @@ func _physics_process(delta: float) -> void:
 		humanoid.scheduledParryA = true
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_X):
 		humanoid.scheduledAttackA = true
-		targetCameraPivotGlobalBasis = (humanoid.model.global_basis)
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.N:
+	if move_direction == CardDir.N:
 		humanoid.scheduledStepAForward = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.NE:
+	if move_direction == CardDir.NE:
 		humanoid.scheduledStepAForward = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.S:
+	if move_direction == CardDir.S:
 		humanoid.scheduledStepABackward = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.SW:
+	if move_direction == CardDir.SW:
 		humanoid.scheduledStepABackward = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.W:
+	if move_direction == CardDir.W:
 		humanoid.scheduledStepALeft = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.E:
+	if move_direction == CardDir.E:
 		humanoid.scheduledStepARight = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.NW:
+	if move_direction == CardDir.NW:
 		humanoid.scheduledStepAForward = true
 		humanoid.scheduledStepALeft = true
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_A) && move_direction == CardDir.SE:
+	if move_direction == CardDir.SE:
 		humanoid.scheduledStepABackward = true
 		humanoid.scheduledStepARight = true
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.W:
 		humanoid.scheduledTurnALeft = true
-		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction)
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.E:
 		humanoid.scheduledTurnARight = true
-		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction)
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.NW:
+		humanoid.scheduledTurnAForward = true
+		humanoid.scheduledTurnALeft = true
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.NE:
+		humanoid.scheduledTurnAForward = true
+		humanoid.scheduledTurnARight = true
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.SW:
+		humanoid.scheduledTurnAForward = true
+		humanoid.scheduledTurnALeft = true
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_B) && move_direction == CardDir.SE:
+		humanoid.scheduledTurnAForward = true
+		humanoid.scheduledTurnARight = true
 		
 	directionIndicator.global_position = humanoid.model.global_position
 	if input_direction.length() > 0.0:
@@ -86,6 +95,11 @@ func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: 
 	if abs_value > upper_deadzone: return sign(value) * 1.0
 	var scaled := (abs_value - lower_deadzone) / (upper_deadzone - lower_deadzone)
 	return scaled * sign(value)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		if event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed:
+			lock_on = !lock_on
 
 var lock_on = false
 func camera_to_nearby_enemies():
@@ -104,7 +118,10 @@ func camera_to_nearby_enemies():
 	if total_weight > 0.0:
 		var weighted_center = weighted_sum / total_weight
 		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - weighted_center).normalized())
-
+func camera_to_nearest_enemy():
+	var nearest = humanoid.get_closest_humanoid()
+	if nearest:
+		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - nearest.model.global_position).normalized())
 
 enum CardDir { NONE, N, NE, E, SE, S, SW, W, NW }
 
