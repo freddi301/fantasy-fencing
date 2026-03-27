@@ -29,28 +29,24 @@ func _physics_process(delta: float) -> void:
 	var stepped_input_direction := input_direction.normalized() * stepped_magnitude
 	if input_direction.length() > 0.0:
 		humanoid.scheduled_global_direction = cameraPivot.global_basis * input_direction
-		#var closest_humanoid: HumanoidType = humanoid.get_closest_humanoid()
-		#if closest_humanoid:
-			#var direction := closest_humanoid.model.global_position - humanoid.model.global_position
-			#if direction.length() < 3.0:
-				#humanoid.scheduled_global_direction = -direction.normalized()
+		
 	humanoid.scheduled_global_move = cameraPivot.global_basis * -stepped_input_direction
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_B):
 		humanoid.scheduledParryA = true
-		#targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledParryA = false
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A):
 		humanoid.scheduledAttackA = true
-		#targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledAttackA = false
 		
 	directionIndicator.global_position = humanoid.model.global_position
-	#directionIndicator.global_basis = humanoid.model.global_basis
-	directionIndicator.global_basis = Basis.looking_at(humanoid.scheduled_global_direction)
+	if input_direction.length() > 0.0:
+		directionIndicator.global_basis = Basis.looking_at(humanoid.scheduled_global_direction)
+	else:
+		directionIndicator.global_basis = humanoid.model.global_basis
 	
 func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: float = 0.9) -> float:
 	var abs_value := absf(value)
@@ -68,7 +64,7 @@ func camera_to_nearby_enemies():
 			var otherHumanoid := other as HumanoidType
 			var direction = humanoid.model.global_position - otherHumanoid.model.global_position
 			var dist = direction.length()
-			if dist < 10.0:
+			if dist < 8.0:
 				var weight = 1.0 / pow(dist, 2.2)
 				weighted_sum += otherHumanoid.model.global_position * weight
 				total_weight += weight

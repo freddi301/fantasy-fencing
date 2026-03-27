@@ -103,7 +103,7 @@ script = ExtResource("1_k11pu")
 [node name="Humanoid" parent="." unique_id=2050687358 instance=ExtResource("2_oyfik")]
 
 [node name="WeaponMesh" parent="Humanoid" index="0" unique_id=1911242247]
-transform = Transform3D(-0.9990838, -0.027755424, -0.032568455, -0.01913843, 0.9705737, -0.24004175, 0.038272556, -0.23919858, -0.97021586, -0.15269375, 1.1882507, 0.30088353)
+transform = Transform3D(-0.99908376, -0.027755423, -0.032568455, -0.01913843, 0.97057366, -0.24004173, 0.038272556, -0.23919857, -0.9702158, -0.15269375, 1.1882507, 0.30088353)
 visible = false
 
 [node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(2050687358, 532015229) index="0" unique_id=331725969]
