@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://00opbrjvdgac"]
+
+[ext_resource type="Script" uid="uid://y4sv2swx5rfk" path="res://humanoid/CollisionResolver.gd" id="1_7cgf8"]
+[ext_resource type="Script" uid="uid://chwexy6tnsgh3" path="res://player/PlayerSpawner.gd" id="2_84nuj"]
+[ext_resource type="Script" uid="uid://ia4hckhahtfd" path="res://level/RingLimit.gd" id="3_laosb"]
+
+[node name="Logic" type="Node3D" unique_id=1895587160]
+
+[node name="CollisionResolver" type="Node" parent="." unique_id=795687514]
+process_priority = 1
+process_physics_priority = 1
+script = ExtResource("1_7cgf8")
+
+[node name="PlayerSpawner" type="Node" parent="." unique_id=1278539941]
+script = ExtResource("2_84nuj")
+
+[node name="RingLimit" type="Node" parent="." unique_id=932239017]
+script = ExtResource("3_laosb")

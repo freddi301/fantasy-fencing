@@ -8,9 +8,6 @@ var move_speed = 1.1
 
 func _ready() -> void:
 	add_to_group("humanoids")
-	playback.travel("Idle Guard A")
-
-var skip_pos_update = false
 
 func _physics_process(delta: float) -> void:
 
@@ -23,11 +20,12 @@ func _physics_process(delta: float) -> void:
 		
 	if can_turn() && !scheduled_global_direction.is_equal_approx(Vector3.ZERO):
 		var target_basis = Basis.looking_at(scheduled_global_direction, Vector3.UP)
-		var turn_speed = 5.0  # radians per second
-		model.global_basis = model.global_basis.slerp(target_basis, clamp(turn_speed * delta, 0.0, 1.0))
-			
-	if can_move():
-		model.global_position += scheduled_global_move * move_speed * delta
+		#var turn_speed = 5.0  # radians per second
+		#model.global_basis = model.global_basis.slerp(target_basis, clamp(turn_speed * delta, 0.0, 1.0))
+		model.global_basis = target_basis
+		
+	#if can_move():
+		#model.global_position += scheduled_global_move * move_speed * delta
 		
 	model.global_position += model.global_basis * animationTree.get_root_motion_position()
 	
@@ -41,11 +39,14 @@ func can_move():
 	var action = playback.get_current_node()
 	var play_pos = playback.get_current_play_position()
 	if action == "Idle Guard A": return true
-	if action == "Attack A" && play_pos > 1.00: return true
+	#if action == "Attack A" && play_pos > 1.00: return true
 	return false
 	
 func can_turn():
-	return can_move()
+	var action = playback.get_current_node()
+	var play_pos = playback.get_current_play_position()
+	if action == "Idle Guard A": return true
+	return false
 
 func get_closest_humanoid():
 	var closest = null

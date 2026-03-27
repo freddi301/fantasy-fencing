@@ -57,9 +57,10 @@ graph_offset = Vector2(-31.264582, -50.380043)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qgf0e"]
 resource_name = "Weapon"
-cull_mode = 2
-albedo_color = Color(0.9063355, 0.43483806, 0, 1)
-roughness = 0.5
+albedo_color = Color(0.7897664, 0.7919877, 0.8826745, 1)
+metallic = 1.0
+metallic_specular = 0.65
+roughness = 0.1
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_mq66v"]
 _surfaces = [{
@@ -102,7 +103,7 @@ script = ExtResource("1_k11pu")
 [node name="Humanoid" parent="." unique_id=2050687358 instance=ExtResource("2_oyfik")]
 
 [node name="WeaponMesh" parent="Humanoid" index="0" unique_id=1911242247]
-transform = Transform3D(-0.9990839, -0.027755426, -0.03256846, -0.019138431, 0.9705738, -0.24004176, 0.03827256, -0.2391986, -0.9702159, -0.15269375, 1.1882507, 0.30088353)
+transform = Transform3D(-0.9990838, -0.027755424, -0.032568455, -0.01913843, 0.9705737, -0.24004175, 0.038272556, -0.23919858, -0.97021586, -0.15269375, 1.1882507, 0.30088353)
 visible = false
 
 [node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(2050687358, 532015229) index="0" unique_id=331725969]
@@ -249,6 +250,7 @@ humanoid = NodePath("../..")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Humanoid/Area3D" unique_id=895940532]
 transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
+visible = false
 mesh = SubResource("CapsuleMesh_l33ll")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Humanoid/Area3D" unique_id=1518868071]

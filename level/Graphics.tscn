@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://si7dhkpyldi4"]
+
+[ext_resource type="Script" uid="uid://pfbnjh5d0ix6" path="res://level/PostProcessShader.gd" id="1_esudv"]
+
+[sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_lmdko"]
+
+[sub_resource type="Sky" id="Sky_rf2cd"]
+sky_material = SubResource("PhysicalSkyMaterial_lmdko")
+
+[sub_resource type="Environment" id="Environment_esudv"]
+background_mode = 2
+sky = SubResource("Sky_rf2cd")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 4
+ssr_enabled = true
+ssao_enabled = true
+ssil_enabled = true
+sdfgi_enabled = true
+glow_enabled = true
+
+[sub_resource type="CameraAttributesPhysical" id="CameraAttributesPhysical_8gw5o"]
+auto_exposure_scale = 0.7
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_esudv"]
+resource_local_to_scene = false
+resource_name = ""
+enabled = true
+effect_callback_type = 4
+needs_motion_vectors = false
+needs_normal_roughness = false
+script = ExtResource("1_esudv")
+shader_code = "float smoothness = 0.3;
+float strength   = 0.4;
+
+vec2 uv_centered = vec2(uv) / vec2(size);
+
+float vignette = 1.0 - strength * (1.0 - 
+    pow(uv_centered.x * (1.0 - uv_centered.x) * 4.0, smoothness) *
+    pow(uv_centered.y * (1.0 - uv_centered.y) * 4.0, smoothness)
+);
+
+vignette = clamp(vignette, 0.0, 1.0);
+color.rgb *= vignette;"
+metadata/_custom_type_script = "uid://pfbnjh5d0ix6"
+
+[sub_resource type="Compositor" id="Compositor_lmdko"]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_esudv")])
+
+[node name="Graphics" type="Node3D" unique_id=1819681982]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1931419610]
+environment = SubResource("Environment_esudv")
+camera_attributes = SubResource("CameraAttributesPhysical_8gw5o")
+compositor = SubResource("Compositor_lmdko")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=941630178]
+transform = Transform3D(1, 0, 0, 0, 0.37670937, 0.9263315, 0, -0.9263315, 0.37670937, 0, 0, 0)
+shadow_enabled = true

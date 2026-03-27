@@ -38,18 +38,19 @@ func _physics_process(delta: float) -> void:
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_B):
 		humanoid.scheduledParryA = true
-		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
+		#targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledParryA = false
 	
 	if Input.is_joy_button_pressed(0, JOY_BUTTON_A):
 		humanoid.scheduledAttackA = true
-		targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
+		#targetCameraPivotGlobalBasis = Basis.looking_at(humanoid.scheduled_global_direction, Vector3.UP)
 	else:
 		humanoid.scheduledAttackA = false
 		
 	directionIndicator.global_position = humanoid.model.global_position
-	directionIndicator.global_basis = humanoid.model.global_basis
+	#directionIndicator.global_basis = humanoid.model.global_basis
+	directionIndicator.global_basis = Basis.looking_at(humanoid.scheduled_global_direction)
 	
 func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: float = 0.9) -> float:
 	var abs_value := absf(value)
