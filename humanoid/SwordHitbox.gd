@@ -10,7 +10,6 @@ func _ready():
 	area_entered.connect(on_area_entered)
 
 func on_area_entered(area: Area3D) -> void:
-	print(area.body_part)
 	if area.humanoid != humanoid && area.body_part == "torso" && is_damaging_phase():
 		area.humanoid.get_parent().queue_free()
 	if area.body_part == "weapon":

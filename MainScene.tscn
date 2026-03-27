@@ -20,7 +20,7 @@ next_pass = SubResource("ShaderMaterial_rf2cd")
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3mqji"]
 material = SubResource("StandardMaterial3D_rpqi1")
-size = Vector2(20, 20)
+size = Vector2(100, 100)
 
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
