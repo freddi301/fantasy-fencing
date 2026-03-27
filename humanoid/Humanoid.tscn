@@ -8,12 +8,61 @@
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l33ll"]
 animation = &"Attack A"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f210b"]
-animation = &"Idle Guard A"
-advance_on_start = true
-
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mk4em"]
 animation = &"Parry A"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f210b"]
+animation = &"Stance A"
+advance_on_start = true
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gjgvi"]
+animation = &"Step A Right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_368fy"]
+animation = &"Step A Backward"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_ktv5d"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_l33ll"]
+graph_offset = Vector2(-222.72008, -25.599966)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_gjgvi")
+"nodes/Animation 2/position" = Vector2(-106.666664, 333.33334)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_368fy")
+nodes/Animation/position = Vector2(-120, 146.66667)
+nodes/Blend2/node = SubResource("AnimationNodeBlend2_ktv5d")
+nodes/Blend2/position = Vector2(120, 146.66667)
+node_connections = [&"output", 0, &"Blend2", &"Blend2", 0, &"Animation", &"Blend2", 1, &"Animation 2"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_osob3"]
+animation = &"Step A Backward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uv7t5"]
+animation = &"Step A Forward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5oee0"]
+animation = &"Step A Left"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_gjgvi"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_368fy"]
+graph_offset = Vector2(-81.91989, 107.52008)
+nodes/output/position = Vector2(573.3333, 226.66667)
+"nodes/Animation 1/node" = SubResource("AnimationNodeAnimation_uv7t5")
+"nodes/Animation 1/position" = Vector2(146.66667, 506.66666)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_5oee0")
+"nodes/Animation 2/position" = Vector2(146.66667, 280)
+nodes/Blend2/node = SubResource("AnimationNodeBlend2_gjgvi")
+nodes/Blend2/position = Vector2(373.33334, 213.33333)
+node_connections = [&"output", 0, &"Blend2", &"Blend2", 0, &"Animation 1", &"Blend2", 1, &"Animation 2"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ecd73"]
+animation = &"Step A Forward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kej5o"]
+animation = &"Step A Left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_knyla"]
+animation = &"Step A Right"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_mk4em"]
 advance_mode = 2
@@ -24,28 +73,71 @@ advance_expression = "true"
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ecd73"]
 switch_mode = 2
 advance_mode = 2
-advance_expression = "true"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_kej5o"]
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_knyla"]
 switch_mode = 2
 advance_mode = 2
-advance_expression = "true"
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_l33ll"]
-xfade_time = 0.2
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_uv7t5"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5oee0"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_gjgvi"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_368fy"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ktv5d"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_nkswb"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lp1ml"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wqqne"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_of87k"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_qclo4"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_f210b"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_avvvu"]
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_kej5o"]
 "states/Attack A/node" = SubResource("AnimationNodeAnimation_l33ll")
-"states/Attack A/position" = Vector2(460, 142)
-"states/Idle Guard A/node" = SubResource("AnimationNodeAnimation_f210b")
-"states/Idle Guard A/position" = Vector2(278, 48.666668)
+"states/Attack A/position" = Vector2(539.92017, -31.333334)
 "states/Parry A/node" = SubResource("AnimationNodeAnimation_mk4em")
-"states/Parry A/position" = Vector2(480.06876, -19.713375)
+"states/Parry A/position" = Vector2(539.5324, -102.38004)
+"states/Stance A/node" = SubResource("AnimationNodeAnimation_f210b")
+"states/Stance A/position" = Vector2(267.33334, 114)
 states/Start/position = Vector2(148, 114)
-transitions = ["Start", "Idle Guard A", SubResource("AnimationNodeStateMachineTransition_mk4em"), "Idle Guard A", "Attack A", SubResource("AnimationNodeStateMachineTransition_osob3"), "Attack A", "Idle Guard A", SubResource("AnimationNodeStateMachineTransition_ecd73"), "Idle Guard A", "Parry A", SubResource("AnimationNodeStateMachineTransition_kej5o"), "Parry A", "Idle Guard A", SubResource("AnimationNodeStateMachineTransition_knyla"), "Attack A", "Parry A", SubResource("AnimationNodeStateMachineTransition_l33ll")]
-graph_offset = Vector2(-31.264582, -50.380043)
+"states/Step A Backward/node" = SubResource("AnimationNodeAnimation_osob3")
+"states/Step A Backward/position" = Vector2(539.0795, 152.03082)
+"states/Step A Backward Right/node" = SubResource("AnimationNodeBlendTree_l33ll")
+"states/Step A Backward Right/position" = Vector2(553.33026, 464.535)
+"states/Step A Forward/node" = SubResource("AnimationNodeAnimation_ecd73")
+"states/Step A Forward/position" = Vector2(537.7462, 69.364136)
+"states/Step A Forward Left/node" = SubResource("AnimationNodeBlendTree_368fy")
+"states/Step A Forward Left/position" = Vector2(541.5348, 395.54343)
+"states/Step A Left/node" = SubResource("AnimationNodeAnimation_kej5o")
+"states/Step A Left/position" = Vector2(525.0537, 225.96912)
+"states/Step A Right/node" = SubResource("AnimationNodeAnimation_knyla")
+"states/Step A Right/position" = Vector2(524.91815, 302.4158)
+transitions = ["Start", "Stance A", SubResource("AnimationNodeStateMachineTransition_mk4em"), "Stance A", "Attack A", SubResource("AnimationNodeStateMachineTransition_osob3"), "Attack A", "Stance A", SubResource("AnimationNodeStateMachineTransition_ecd73"), "Stance A", "Parry A", SubResource("AnimationNodeStateMachineTransition_kej5o"), "Parry A", "Stance A", SubResource("AnimationNodeStateMachineTransition_knyla"), "Stance A", "Step A Forward", SubResource("AnimationNodeStateMachineTransition_uv7t5"), "Stance A", "Step A Backward", SubResource("AnimationNodeStateMachineTransition_5oee0"), "Step A Forward", "Stance A", SubResource("AnimationNodeStateMachineTransition_gjgvi"), "Step A Backward", "Stance A", SubResource("AnimationNodeStateMachineTransition_368fy"), "Stance A", "Step A Left", SubResource("AnimationNodeStateMachineTransition_ktv5d"), "Stance A", "Step A Right", SubResource("AnimationNodeStateMachineTransition_nkswb"), "Step A Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_lp1ml"), "Step A Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_wqqne"), "Stance A", "Step A Forward Left", SubResource("AnimationNodeStateMachineTransition_of87k"), "Step A Forward Left", "Stance A", SubResource("AnimationNodeStateMachineTransition_qclo4"), "Step A Backward Right", "Stance A", SubResource("AnimationNodeStateMachineTransition_f210b"), "Stance A", "Step A Backward Right", SubResource("AnimationNodeStateMachineTransition_avvvu")]
+graph_offset = Vector2(127.4506, 291.83)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qgf0e"]
 resource_name = "Weapon"
@@ -91,27 +183,39 @@ points = PackedVector3Array(-0.04310454, 0.90615106, -0.09035375, -0.04310454, 0
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_l33ll"]
 radius = 0.12
-height = 1.0
+height = 0.7
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l33ll"]
+radius = 0.12
+height = 0.7
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_f210b"]
+radius = 0.1
+height = 0.25
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_f210b"]
-radius = 0.12
-height = 1.0
+radius = 0.1
+height = 0.25
 
 [node name="Humanoid" type="Node3D" unique_id=626666122]
 script = ExtResource("1_k11pu")
 
-[node name="Humanoid" parent="." unique_id=2050687358 instance=ExtResource("2_oyfik")]
+[node name="Humanoid" parent="." unique_id=1502512263 instance=ExtResource("2_oyfik")]
 
-[node name="WeaponMesh" parent="Humanoid" index="0" unique_id=1911242247]
-transform = Transform3D(-0.9990837, -0.02775542, -0.03256845, -0.019138427, 0.9705736, -0.24004172, 0.038272552, -0.23919855, -0.97021574, -0.15269375, 1.1882507, 0.30088353)
+[node name="WeaponMesh" parent="Humanoid" index="0" unique_id=1308951379]
+transform = Transform3D(-0.9990837, -0.02775542, -0.03256845, -0.019138427, 0.9705736, -0.24004172, 0.038272552, -0.23919855, -0.97021574, -0.15269703, 1.1881827, 0.30088407)
 visible = false
 
-[node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(2050687358, 532015229) index="0" unique_id=331725969]
-bones/1/position = Vector3(0, 0.050899968, 0.7605636)
-bones/3/rotation = Quaternion(-0.07708395, -0.07207203, 0.00057627395, 0.9944161)
-bones/4/rotation = Quaternion(0.005926457, -0.21423416, -0.003801134, 0.97675705)
+[node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(1502512263, 494432390) index="0" unique_id=1708565825]
+bones/1/position = Vector3(0.027484193, 0.04065266, 0.7605636)
+bones/1/rotation = Quaternion(0.71997845, -0.2982249, -0.23980947, 0.5789511)
+bones/3/rotation = Quaternion(-0.07490124, 0.2187581, -0.03147009, 0.97239107)
+bones/4/rotation = Quaternion(0.0025220925, -0.11738802, 0.018467875, 0.9929112)
 bones/5/rotation = Quaternion(0.10696412, 0.14300042, -0.012126735, 0.98385096)
 bones/6/rotation = Quaternion(-0.07804729, 0.14258291, -0.01631786, 0.986566)
+bones/7/position = Vector3(3.283385e-06, 0.003250323, 0.07373091)
+bones/8/position = Vector3(0.028303284, 0.0808789, 0.084620856)
+bones/9/position = Vector3(-0.028296717, 0.0808789, 0.084620856)
 bones/11/rotation = Quaternion(0.05783567, 0.6277909, -0.60816, 0.4823641)
 bones/12/rotation = Quaternion(0.7954448, 0.11451839, -0.15883121, 0.57352054)
 bones/13/rotation = Quaternion(-0.16855323, -0.2763135, 0.32942334, 0.88697296)
@@ -125,51 +229,57 @@ bones/53/rotation = Quaternion(2.995119e-15, 1, 6.984918e-10, -3.6522422e-06)
 bones/54/rotation = Quaternion(-0.24723509, 0.94571364, 0.20403288, -0.053582106)
 bones/58/rotation = Quaternion(-3.801863e-08, 0.6986801, 0.71543425, -6.837043e-08)
 bones/59/rotation = Quaternion(-3.801863e-08, 0.6986801, 0.71543425, -6.837043e-08)
-bones/60/rotation = Quaternion(0.8279622, -5.0026363e-05, -7.3860945e-05, 0.560784)
-bones/61/rotation = Quaternion(0.45431763, 7.946936e-05, -4.052421e-05, 0.8908399)
-bones/62/rotation = Quaternion(-0.55029637, -0.0005393353, 0.00035545166, 0.83496916)
+bones/60/rotation = Quaternion(0.89196277, 0.3479167, -0.036531072, 0.28639472)
+bones/61/rotation = Quaternion(0.5291352, -0.32609424, 0.23046099, 0.7487097)
+bones/62/rotation = Quaternion(-0.725722, 0.016717058, 0.10741331, 0.67934567)
 bones/63/rotation = Quaternion(-0.0001203114, 0.9825475, -0.18601118, -0.0006346931)
-bones/65/rotation = Quaternion(0.99999666, 2.3974462e-07, -8.920872e-05, -0.0025828944)
-bones/66/rotation = Quaternion(0.32116213, 8.4483196e-05, -2.8646613e-05, 0.9470243)
-bones/67/rotation = Quaternion(-0.8603645, -0.0003292213, 0.0005557454, 0.5096788)
-bones/68/rotation = Quaternion(-0.0001203114, 0.9825475, -0.18601118, -0.0006346931)
+bones/65/rotation = Quaternion(0.9415864, 0.027588485, -0.002977358, 0.33562648)
+bones/66/rotation = Quaternion(0.56324166, -0.16041808, 0.11256088, 0.80271727)
+bones/67/rotation = Quaternion(-0.7788662, 0.3131346, 0.008561457, 0.5433608)
+bones/68/rotation = Quaternion(-0.000120091325, 0.9825475, -0.18601118, -0.00063465774)
 bones/70/position = Vector3(0.21966739, -0.22590834, 1.117699)
 bones/70/rotation = Quaternion(0.39297318, 0.82639265, -0.031342275, 0.40207574)
 bones/70/scale = Vector3(0.99999994, 26.433804, 0.99999994)
 bones/71/position = Vector3(-0.32662496, 0.021006776, 1.1913836)
 bones/71/rotation = Quaternion(0.046245795, 0.56826437, 0.18576014, -0.8002689)
 bones/71/scale = Vector3(1.0000001, 29.548088, 1.0000001)
-bones/72/position = Vector3(0.0983, -0.33104178, 0.5406357)
-bones/72/rotation = Quaternion(0.9809967, 0, 0, -0.1940242)
-bones/72/scale = Vector3(0.99999994, 12.324849, 0.99999994)
-bones/73/position = Vector3(-0.0983, 0.085991755, 0.37578028)
-bones/73/rotation = Quaternion(0.99963737, 0, 0, -0.026928812)
-bones/73/scale = Vector3(1, 20.502954, 1)
+bones/72/position = Vector3(0.14298694, -0.34426308, 0.4918316)
+bones/72/rotation = Quaternion(0.67892975, -0.4980253, 0.49802536, 0.20735484)
+bones/72/scale = Vector3(1, 16.92115, 1)
+bones/73/position = Vector3(-0.19096616, -0.069171764, 0.40955532)
+bones/73/rotation = Quaternion(0.8306179, -0.38666958, 0.38666964, 0.10510573)
+bones/73/scale = Vector3(1, 14.779812, 0.9999999)
 bones/75/position = Vector3(0, -1.4901161e-08, -0.17323643)
+bones/76/rotation = Quaternion(0, 0, -0.38268346, 0.92387956)
 bones/77/rotation = Quaternion(0, 0, -0.28405607, 0.95880765)
-bones/84/rotation = Quaternion(0.8279622, -5.003141e-05, -7.386036e-05, 0.560784)
-bones/85/rotation = Quaternion(0.45431757, 7.947009e-05, -4.052878e-05, 0.8908398)
-bones/86/rotation = Quaternion(-0.55029637, -0.00053933554, 0.00035545116, 0.8349692)
-bones/87/position = Vector3(-1.5036406e-08, 0.17671934, -1.2511089e-05)
+bones/78/rotation = Quaternion(0, 0, -0.19509031, 0.9807853)
+bones/80/rotation = Quaternion(-0.7339759, -0.14599702, -0.12940308, 0.65055305)
+bones/84/rotation = Quaternion(0.80314326, 0.20457898, -0.38973495, 0.4015162)
+bones/85/rotation = Quaternion(0.57714504, 7.286101e-05, -5.1484472e-05, 0.8166417)
+bones/86/rotation = Quaternion(-0.725722, 0.016717017, 0.10741334, 0.6793457)
+bones/87/position = Vector3(-7.232481e-06, 0.17671925, -3.9712802e-05)
 bones/87/rotation = Quaternion(-0.00012015123, 0.9825474, -0.18601121, -0.00063466234)
-bones/98/rotation = Quaternion(0.9999967, 2.3558644e-07, -8.920845e-05, -0.0025830436)
-bones/99/rotation = Quaternion(0.3211619, 8.4482206e-05, -2.865022e-05, 0.94702435)
-bones/100/rotation = Quaternion(-0.8603645, -0.0003292209, 0.0005557451, 0.5096789)
-bones/101/position = Vector3(2.3731603e-09, 0.17673305, -1.0765218e-05)
-bones/101/rotation = Quaternion(-0.00012015123, 0.9825474, -0.18601121, -0.00063466234)
-bones/107/rotation = Quaternion(-6.705541e-08, -0.00021806863, 3.4899734e-09, 1)
-bones/118/rotation = Quaternion(-0.00012014817, 0.9825475, -0.1860112, -0.00063467794)
-bones/120/rotation = Quaternion(-0.851378, -4.6794336e-05, 7.594981e-05, 0.52455276)
-bones/121/rotation = Quaternion(-0.25125387, -1.1760336e-09, 4.483245e-05, 0.9679213)
-bones/122/rotation = Quaternion(0.4543176, 7.9470105e-05, -4.052878e-05, 0.8908398)
-bones/123/rotation = Quaternion(0.82796216, -5.002642e-05, -7.386097e-05, 0.56078416)
-bones/131/rotation = Quaternion(-0.00012014817, 0.9825475, -0.1860112, -0.00063467794)
-bones/133/rotation = Quaternion(-0.47863677, -7.8332385e-05, 4.2691387e-05, 0.87801296)
-bones/134/rotation = Quaternion(-0.17466477, -7.6238404e-10, 3.1167554e-05, 0.984628)
-bones/135/rotation = Quaternion(0.32116184, 8.448221e-05, -2.8650222e-05, 0.94702435)
-bones/136/rotation = Quaternion(0.9999967, 2.3975193e-07, -8.920878e-05, -0.0025829095)
+bones/93/rotation = Quaternion(5.1228128e-08, 0.009953977, -9.299951e-09, 0.9999505)
+bones/96/rotation = Quaternion(-1.7448062e-07, 0.2245637, -2.4579816e-08, 0.9744594)
+bones/98/rotation = Quaternion(0.92272896, -0.038748614, -0.18752384, 0.3345217)
+bones/99/rotation = Quaternion(0.5743791, 7.304707e-05, -5.1240593e-05, 0.81858945)
+bones/100/rotation = Quaternion(-0.7788661, 0.3131345, 0.008561336, 0.5433608)
+bones/101/position = Vector3(7.8028215e-06, 0.17672752, -2.2582977e-05)
+bones/101/rotation = Quaternion(-0.00012012251, 0.9825474, -0.18601121, -0.0006346527)
+bones/107/rotation = Quaternion(6.651323e-08, 0.19884007, 4.1833797e-08, 0.98003197)
+bones/110/rotation = Quaternion(-2.1326484e-08, 0.1083685, 5.279467e-09, 0.9941108)
+bones/118/rotation = Quaternion(-0.00012014821, 0.9825475, -0.18601117, -0.00063467806)
+bones/120/rotation = Quaternion(-0.6811129, -0.07628936, -0.07990145, 0.7237962)
+bones/121/rotation = Quaternion(-0.29485145, -0.40704194, -0.14063607, 0.8529954)
+bones/122/rotation = Quaternion(0.57714504, 7.2859955e-05, -5.1486757e-05, 0.8166417)
+bones/123/rotation = Quaternion(0.8919628, 0.34791663, -0.036531102, 0.28639463)
+bones/131/rotation = Quaternion(-0.00012014821, 0.9825475, -0.18601117, -0.00063467806)
+bones/133/rotation = Quaternion(-0.6494398, 0.06444948, 0.067738086, 0.7546428)
+bones/134/rotation = Quaternion(-0.3200018, -0.16389225, -0.056247517, 0.9314367)
+bones/135/rotation = Quaternion(0.5743791, 7.305155e-05, -5.1242674e-05, 0.8185895)
+bones/136/rotation = Quaternion(0.9415863, 0.027588483, -0.002977371, 0.33562645)
 bones/141/rotation = Quaternion(0, 0, -0.14351363, 0.98964834)
-bones/143/rotation = Quaternion(0.077445656, 0.07187786, -0.0030664913, 0.99439746)
+bones/143/rotation = Quaternion(0.077620335, -0.026142556, 0.0011153183, 0.9966396)
 bones/146/rotation = Quaternion(-0.68740284, -0.09968358, -0.103244156, 0.7119559)
 bones/148/rotation = Quaternion(0.10696409, 0.14300041, -0.012126734, 0.98385096)
 bones/149/rotation = Quaternion(-0.07804728, 0.14258294, -0.016317857, 0.986566)
@@ -234,14 +344,17 @@ bones/365/position = Vector3(0.5030497, -0.20595929, -0.24722576)
 bones/365/rotation = Quaternion(-0.011812478, 0.12072094, 0.99245584, -0.017844886)
 bones/367/position = Vector3(-0.066892, 1.2931637, -0.70895636)
 bones/367/rotation = Quaternion(-0.6779794, -0.20085794, -0.20085797, 0.6779794)
-bones/370/position = Vector3(0, -0.38484964, 0)
+bones/370/position = Vector3(0.1, -0.18484962, 0)
 bones/377/rotation = Quaternion(0.9825475, 0.00012015128, -0.0006346626, -0.1860112)
 bones/380/rotation = Quaternion(-1.7462286e-10, -1.5145195e-28, 1, -1.2407709e-24)
-bones/381/position = Vector3(0.0983, 0.3250617, 0.85470015)
-bones/384/position = Vector3(7.450581e-09, 0.39926147, 0)
-bones/391/rotation = Quaternion(0.9825475, 0.00012015128, -0.0006346626, -0.1860112)
-bones/394/rotation = Quaternion(-1.7462286e-10, -1.5145195e-28, 1, -1.2407709e-24)
-bones/395/position = Vector3(-0.0983, 0.3250617, 0.85470015)
+bones/381/position = Vector3(-0.5433632, 0.3250617, 0.66921186)
+bones/381/rotation = Quaternion(-0.6532815, -0.27059802, -0.27059808, 0.6532815)
+bones/384/position = Vector3(7.450581e-09, 0.19926143, 0)
+bones/384/rotation = Quaternion(0, 0, -0.5, 0.86602545)
+bones/391/rotation = Quaternion(0.9825475, 0.00012015929, -0.000634665, -0.1860112)
+bones/394/rotation = Quaternion(-1.7462286e-10, -3.469447e-18, 1, -8.6730756e-19)
+bones/395/position = Vector3(-0.68238044, 0.3250617, 0.53019464)
+bones/395/rotation = Quaternion(-0.6532815, -0.27059802, -0.27059808, 0.6532815)
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1520728684]
 root_node = NodePath("../Humanoid")
@@ -249,9 +362,11 @@ root_motion_track = NodePath("Armature/Skeleton3D:root")
 callback_mode_process = 0
 tree_root = SubResource("AnimationNodeStateMachine_kej5o")
 anim_player = NodePath("../Humanoid/AnimationPlayer")
+"parameters/Step A Backward Right/Blend2/blend_amount" = 0.5
+"parameters/Step A Forward Left/Blend2/blend_amount" = 0.5
 
 [node name="BoneAttachmentHand" type="BoneAttachment3D" parent="." unique_id=1027029306]
-transform = Transform3D(-0.999084, 0.032568514, -0.027755648, -0.019138664, 0.24004196, 0.97057366, 0.03827271, 0.97021556, -0.23919871, -0.18896137, 1.2147119, 0.185156)
+transform = Transform3D(-0.9990838, 0.032568395, -0.027755857, -0.019138873, 0.24004187, 0.9705739, 0.03827241, 0.9702159, -0.23919867, -0.18896472, 1.2146441, 0.18515661)
 bone_name = "hand_r"
 bone_idx = 37
 use_external_skeleton = true
@@ -282,11 +397,33 @@ script = ExtResource("4_l33ll")
 humanoid = NodePath("../..")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="BoneAttachmentTorso/Area3D" unique_id=895940532]
-transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
+transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.15670556)
+visible = false
 mesh = SubResource("CapsuleMesh_l33ll")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="BoneAttachmentTorso/Area3D" unique_id=1518868071]
-transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.2638288)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoneAttachmentTorso/Area3D" unique_id=1239860569]
+transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -1, 0, 0.99999994, -4.371139e-08, 0, -0.07770569, 0.15670556)
+shape = SubResource("CapsuleShape3D_l33ll")
+
+[node name="BoneAttachmentHead" type="BoneAttachment3D" parent="." unique_id=180585656]
+transform = Transform3D(0.99999994, -2.4214387e-07, -2.9802322e-08, 2.4959445e-07, 0.99938756, -0.034996256, 2.9802322e-07, 0.0349963, 0.99938726, -9.431457e-05, 1.4221957, -0.00029234495)
+bone_name = "Head"
+bone_idx = 6
+use_external_skeleton = true
+external_skeleton = NodePath("../Humanoid/Armature/Skeleton3D")
+
+[node name="Area3D" type="Area3D" parent="BoneAttachmentHead" unique_id=1022807659 node_paths=PackedStringArray("humanoid")]
+transform = Transform3D(0.9999998, -1.8626361e-08, 0, -7.4505175e-09, 0.9999995, 2.9802322e-08, -2.842171e-14, 1.1175871e-08, 0.99999976, 0.00025899743, 0.064943194, 0.06140578)
+script = ExtResource("4_l33ll")
+humanoid = NodePath("../..")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BoneAttachmentHead/Area3D" unique_id=81592271]
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+mesh = SubResource("CapsuleMesh_f210b")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoneAttachmentHead/Area3D" unique_id=1930388981]
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_f210b")
 
 [editable path="Humanoid"]

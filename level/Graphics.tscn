@@ -31,7 +31,7 @@ needs_motion_vectors = false
 needs_normal_roughness = false
 script = ExtResource("1_esudv")
 shader_code = "float smoothness = 0.5;  // curve shape: higher = sharper corners, lower = rounder
-float strength   = 0.5;  // darkness at corners: 0.0 = off, 1.0 = black corners
+float strength   = 0.7;  // darkness at corners: 0.0 = off, 1.0 = black corners
 
 vec2 uv_centered = vec2(uv) / vec2(size);
 
@@ -41,7 +41,7 @@ float vignette = 1.0 - strength * (1.0 -
 );
 
 vignette = clamp(vignette, 0.0, 1.0);
-color.rgb *= vignette;"
+color.rgb *= vignette * vignette;"
 metadata/_custom_type_script = "uid://pfbnjh5d0ix6"
 
 [sub_resource type="Compositor" id="Compositor_lmdko"]
