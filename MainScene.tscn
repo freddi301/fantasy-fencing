@@ -33,4 +33,4 @@ gi_mode = 2
 mesh = SubResource("PlaneMesh_3mqji")
 
 [node name="StillBot" parent="." unique_id=297457663 instance=ExtResource("4_uxrcv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.793546, 0, 4.7198625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.252615, 0, -0.016859055)
