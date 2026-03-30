@@ -25,65 +25,38 @@ func _physics_process(delta: float) -> void:
 		apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	)
 	
-	var move_direction := CardDir8.NONE
 	var move_diff = global_input_direction
 	move_diff = humanoid.model.global_basis.inverse() * move_diff
+	var move_direction = Vector2(move_diff.x,move_diff.z)
+	var move_angle = rad_to_deg(move_direction.angle())
+	if move_angle < 0: move_angle += 360.0
+	var move_cardinal_direction := CardDir8.NONE
 	if global_input_direction.length() > 0.1:
-		move_direction = get_cardinal8_direction(Vector2(move_diff.x,move_diff.z))
+		move_cardinal_direction = get_cardinal8_direction(move_direction)
 	
-	var enemy_direction := CardDir8.NONE
 	var closest_enemy = humanoid.get_closest_humanoid()
 	var enemy_target_position = humanoid.model.global_position - global_input_direction
 	if lock_on && closest_enemy: enemy_target_position = closest_enemy.model.global_position
 	var enemy_diff = humanoid.model.global_position - enemy_target_position
 	enemy_diff = humanoid.model.global_basis.inverse() * enemy_diff
-	enemy_direction = get_cardinal8_direction(Vector2(enemy_diff.x,enemy_diff.z))
+	var enemy_direction = Vector2(enemy_diff.x,enemy_diff.z)
+	var enemy_angle = rad_to_deg(enemy_direction.angle())
+	if enemy_angle < 0: enemy_angle += 360.0
+	var enemy_cardinal_direction := CardDir8.NONE
+	enemy_cardinal_direction = get_cardinal8_direction(Vector2(enemy_diff.x,enemy_diff.z))
 	
-	print("enemy " + CardDir8.keys()[enemy_direction])
-	print("move " + CardDir8.keys()[move_direction])
+	#print("enemy " + CardDir8.keys()[enemy_cardinal_direction])
+	#print("move " + CardDir8.keys()[move_cardinal_direction])
+	#print("enemy angle " + str(enemy_angle))
+	#print("move angle " + str(move_angle))
 	
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_Y):
-		humanoid.scheduled_action = "Parry A"
-	elif Input.is_joy_button_pressed(0, JOY_BUTTON_X):
-		humanoid.scheduled_action = "Attack A"
-	elif enemy_direction == CardDir8.W && move_direction == CardDir8.W:
-		humanoid.scheduled_action = "Turn Step A Forward Left"
-	elif enemy_direction == CardDir8.NW && move_direction == CardDir8.NW:
-		humanoid.scheduled_action = "Turn Step A Forward Left Half"
-	elif enemy_direction == CardDir8.E && move_direction == CardDir8.S:
-		humanoid.scheduled_action = "Turn Step A Backward Right"
-	elif enemy_direction == CardDir8.NE && move_direction == CardDir8.SW:
-		humanoid.scheduled_action = "Turn Step A Backward Right Half"
-	elif enemy_direction == CardDir8.W && move_direction == CardDir8.NONE:
-		humanoid.scheduled_action = "Turn A Left"
-	elif enemy_direction == CardDir8.E && move_direction == CardDir8.NONE:
-		humanoid.scheduled_action = "Turn A Right"
-	elif enemy_direction == CardDir8.NW && move_direction == CardDir8.NONE:
-		humanoid.scheduled_action = "Turn A Left Half"
-	elif enemy_direction == CardDir8.NE && move_direction == CardDir8.NONE:
-		humanoid.scheduled_action = "Turn A Right Half"
-	elif enemy_direction == CardDir8.SW && move_direction == CardDir8.NONE:
-		humanoid.scheduled_action = "Turn A Left"
-	elif enemy_direction == CardDir8.SE && move_direction == CardDir8.NONE:
-		humanoid.scheduled_action = "Turn A Right"
-	elif move_direction == CardDir8.N:
-		humanoid.scheduled_action = "Step A Forward"
-	elif move_direction == CardDir8.S:
-		humanoid.scheduled_action = "Step A Backward"
-	elif move_direction == CardDir8.E:
-		humanoid.scheduled_action = "Step A Right"
-	elif move_direction == CardDir8.W:
-		humanoid.scheduled_action = "Step A Left"
-	elif move_direction == CardDir8.NE:
-		humanoid.scheduled_action = "Step A Right"
-	elif move_direction == CardDir8.NW:
-		humanoid.scheduled_action = "Step A Forward Left"
-	elif move_direction == CardDir8.SE:
-		humanoid.scheduled_action = "Step A Backward Right"
-	elif move_direction == CardDir8.SW:
-		humanoid.scheduled_action = "Step A Left"
+	
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_X):
+		humanoid.playback.travel("Attack N N")
 	else:
-		humanoid.scheduled_action = "Stance A"
+		var step_name = "Step " + CardDir8.keys()[enemy_cardinal_direction] + " " + CardDir8.keys()[move_cardinal_direction]
+		if humanoid.playback.get_current_node() == "Stance" &&  humanoid.animationTree.tree_root.has_node(step_name):
+			humanoid.playback.travel(step_name)
 
 var lock_on = false
 
