@@ -2,25 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://si7dhkpyldi4" path="res://level/Graphics.tscn" id="1_rf2cd"]
 [ext_resource type="PackedScene" uid="uid://00opbrjvdgac" path="res://level/Logic.tscn" id="2_rpqi1"]
-[ext_resource type="Shader" uid="uid://catklxcc8tnnp" path="res://level/grid.gdshader" id="3_uxrcv"]
-[ext_resource type="PackedScene" uid="uid://k0ib2215thgb" path="res://bot/StillBot.tscn" id="4_uxrcv"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rf2cd"]
-render_priority = 0
-shader = ExtResource("3_uxrcv")
-shader_parameter/primary_grid_size = 1.0
-shader_parameter/primary_line_color = Color(0, 0, 0, 1)
-shader_parameter/primary_line_width = 1.0
-shader_parameter/secondary_grid_size = 0.1
-shader_parameter/secondary_line_color = Color(0, 0, 0, 0.5019608)
-shader_parameter/secondary_line_width = 1.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpqi1"]
-next_pass = SubResource("ShaderMaterial_rf2cd")
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_3mqji"]
-material = SubResource("StandardMaterial3D_rpqi1")
-size = Vector2(100, 100)
+[ext_resource type="PackedScene" uid="uid://36a0p7qua7d5" path="res://level/PlaygroundLevel.tscn" id="3_rpqi1"]
 
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
@@ -28,9 +10,4 @@ size = Vector2(100, 100)
 
 [node name="Logic" parent="." unique_id=1895587160 instance=ExtResource("2_rpqi1")]
 
-[node name="Ground" type="MeshInstance3D" parent="." unique_id=1311751618]
-gi_mode = 2
-mesh = SubResource("PlaneMesh_3mqji")
-
-[node name="StillBot" parent="." unique_id=297457663 instance=ExtResource("4_uxrcv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.051275015, 4.7683716e-07, 1.7746251)
+[node name="PlaygroundLevel" parent="." unique_id=1367221211 instance=ExtResource("3_rpqi1")]

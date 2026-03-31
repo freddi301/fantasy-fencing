@@ -11,8 +11,51 @@ process_priority = 1
 process_physics_priority = 1
 script = ExtResource("1_7cgf8")
 
-[node name="PlayerSpawner" type="Node" parent="." unique_id=1278539941]
-script = ExtResource("2_84nuj")
-
 [node name="RingLimit" type="Node" parent="." unique_id=932239017]
 script = ExtResource("3_laosb")
+
+[node name="SplitScreen" type="Control" parent="." unique_id=971304424]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_84nuj")
+
+[node name="SubViewportContainerFull" type="SubViewportContainer" parent="SplitScreen" unique_id=452944962]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SplitScreen/SubViewportContainerFull" unique_id=1964770680]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+
+[node name="SubViewportContainerLeft" type="SubViewportContainer" parent="SplitScreen" unique_id=1921625775]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SplitScreen/SubViewportContainerLeft" unique_id=1495032608]
+handle_input_locally = false
+size = Vector2i(576, 648)
+
+[node name="SubViewportContainerRight" type="SubViewportContainer" parent="SplitScreen" unique_id=2014461294]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SplitScreen/SubViewportContainerRight" unique_id=2139009024]
+handle_input_locally = false
+size = Vector2i(576, 648)

@@ -5,10 +5,13 @@ const HumanoidType = preload("res://humanoid/Humanoid.gd")
 
 @onready var cameraPivot: Node3D = $CameraPivot
 @onready var targetCameraPivotGlobalBasis: Basis = humanoid.model.global_basis
+@onready var camera: Camera3D = $CameraPivot/Arm/Camera3D
+
+var input_device_id: int = 0
 
 func _physics_process(delta: float) -> void:
 	
-	var input_rotate := apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X))
+	var input_rotate := apply_deadzone(Input.get_joy_axis(input_device_id, JOY_AXIS_RIGHT_X))
 	if input_rotate != 0.0:
 		cameraPivot.rotate_y(-input_rotate * delta * 3.0)
 		targetCameraPivotGlobalBasis = cameraPivot.global_basis
@@ -20,9 +23,9 @@ func _physics_process(delta: float) -> void:
 	cameraPivot.global_position = cameraPivot.global_position.lerp(humanoid.model.global_position, 5.0 * delta)
 	
 	var global_input_direction := cameraPivot.global_basis * Vector3(
-		apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)),
+		apply_deadzone(Input.get_joy_axis(input_device_id, JOY_AXIS_LEFT_X)),
 		0,
-		apply_deadzone(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+		apply_deadzone(Input.get_joy_axis(input_device_id, JOY_AXIS_LEFT_Y))
 	)
 	
 	var move_diff = global_input_direction
@@ -57,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	#print("enemy angle " + str(enemy_angle))
 	#print("move angle " + str(move_angle))
 	
-	var should_attack = Input.is_joy_button_pressed(0, JOY_BUTTON_X) && humanoid.playback.get_current_node() == "Stance"
+	var should_attack = Input.is_joy_button_pressed(input_device_id, JOY_BUTTON_X) && humanoid.playback.get_current_node() == "Stance"
 	
 	if should_attack && attack_cardinal_direction == CardDir8.N:
 		humanoid.playback.travel("Attack N")
@@ -73,9 +76,10 @@ func _physics_process(delta: float) -> void:
 var lock_on = false
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton:
-		if event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed:
-			lock_on = !lock_on
+	if event.device == input_device_id:
+		if event is InputEventJoypadButton:
+			if event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed:
+				lock_on = !lock_on
 
 func camera_to_nearby_enemies():
 	var humanoids = get_tree().get_nodes_in_group("humanoids")
