@@ -5,9 +5,19 @@ const HumanoidType = preload("res://humanoid/Humanoid.gd")
 
 @onready var cameraPivot: Node3D = $CameraPivot
 @onready var targetCameraPivotGlobalBasis: Basis = humanoid.model.global_basis
-@onready var camera: Camera3D = $CameraPivot/Arm/Camera3D
 
 var input_device_id: int = 0
+
+func _process(delta: float) -> void:
+	var current_camera: Camera3D;
+	if lock_on:
+		current_camera = $CameraPivot/Arm/Camera3DNear
+	else:
+		current_camera = $CameraPivot/Arm/Camera3DFar
+	var main_camera: Camera3D = $CameraPivot/Arm/Camera3D
+	main_camera.global_position = main_camera.global_position.lerp(current_camera.global_position, delta * 3.0)
+	main_camera.global_basis = main_camera.global_basis.slerp(current_camera.global_basis, delta * 3.0)
+		
 
 func _physics_process(delta: float) -> void:
 	
