@@ -19,7 +19,9 @@ func on_area_entered(area: Area3D) -> void:
 func is_damaging_phase():
 	var action = humanoid.playback.get_current_node()
 	var play_pos = humanoid.playback.get_current_play_position()
-	if action == "Attack N N" && play_pos >= 0.40 && play_pos <= 0.65: return true
+	if action == "Attack N" && play_pos >= 0.45 && play_pos <= 0.80: return true
+	if action == "Attack NE" && play_pos >= 0.45 && play_pos <= 0.80: return true
+	if action == "Attack NW" && play_pos >= 0.45 && play_pos <= 0.80: return true
 	return false
 
 func is_defending_phase():

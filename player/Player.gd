@@ -34,8 +34,11 @@ func _physics_process(delta: float) -> void:
 	if global_input_direction.length() > 0.1:
 		move_cardinal_direction = get_cardinal8_direction(move_direction)
 	
+	var adjusted_global_input_direction = cameraPivot.global_basis * Vector3.FORWARD
+	if global_input_direction.length() > 0.1:
+		adjusted_global_input_direction = global_input_direction
+	var enemy_target_position = humanoid.model.global_position - adjusted_global_input_direction
 	var closest_enemy = humanoid.get_closest_humanoid()
-	var enemy_target_position = humanoid.model.global_position - global_input_direction
 	if lock_on && closest_enemy: enemy_target_position = closest_enemy.model.global_position
 	var enemy_diff = humanoid.model.global_position - enemy_target_position
 	enemy_diff = humanoid.model.global_basis.inverse() * enemy_diff
@@ -45,14 +48,23 @@ func _physics_process(delta: float) -> void:
 	var enemy_cardinal_direction := CardDir8.NONE
 	enemy_cardinal_direction = get_cardinal8_direction(Vector2(enemy_diff.x,enemy_diff.z))
 	
+	var attack_cardinal_direction = move_cardinal_direction
+	if move_cardinal_direction == CardDir8.NONE:
+		attack_cardinal_direction = enemy_cardinal_direction
+	
 	#print("enemy " + CardDir8.keys()[enemy_cardinal_direction])
 	#print("move " + CardDir8.keys()[move_cardinal_direction])
 	#print("enemy angle " + str(enemy_angle))
 	#print("move angle " + str(move_angle))
 	
+	var should_attack = Input.is_joy_button_pressed(0, JOY_BUTTON_X) && humanoid.playback.get_current_node() == "Stance"
 	
-	if Input.is_joy_button_pressed(0, JOY_BUTTON_X):
-		humanoid.playback.travel("Attack N N")
+	if should_attack && attack_cardinal_direction == CardDir8.N:
+		humanoid.playback.travel("Attack N")
+	elif should_attack && attack_cardinal_direction == CardDir8.NE:
+		humanoid.playback.travel("Attack NE")
+	elif should_attack && attack_cardinal_direction == CardDir8.NW:
+		humanoid.playback.travel("Attack NW")
 	else:
 		var step_name = "Step " + CardDir8.keys()[enemy_cardinal_direction] + " " + CardDir8.keys()[move_cardinal_direction]
 		if humanoid.playback.get_current_node() == "Stance" &&  humanoid.animationTree.tree_root.has_node(step_name):
