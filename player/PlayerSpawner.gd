@@ -37,7 +37,8 @@ func _process(delta: float) -> void:
 			viewport_right_container.show()
 
 func easy_reparent(child, parent):
-	if !child.get_parent():
-		parent.add_child(child)
-	elif child.get_parent() != parent:
-		child.reparent(parent)
+	if child:
+		if !child.get_parent():
+			parent.add_child(child)
+		elif child.get_parent() != parent:
+			child.reparent(parent)

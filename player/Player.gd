@@ -17,6 +17,7 @@ func _process(delta: float) -> void:
 	var main_camera: Camera3D = $CameraPivot/Arm/Camera3D
 	main_camera.global_position = main_camera.global_position.lerp(current_camera.global_position, delta * 3.0)
 	main_camera.global_basis = main_camera.global_basis.slerp(current_camera.global_basis, delta * 3.0)
+	main_camera.fov = lerp(main_camera.fov, current_camera.fov, delta * 3.0)
 		
 
 func _physics_process(delta: float) -> void:
