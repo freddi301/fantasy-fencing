@@ -9,7 +9,7 @@ func _ready() -> void:
 	add_to_group("humanoids")
 	var state_machine: AnimationNodeStateMachine = animationTree.tree_root
 	for anim_name in animation_player.get_animation_list():
-		if anim_name.begins_with("Step"):
+		if anim_name.begins_with("StepG"):
 			if !state_machine.has_node(anim_name):
 				var anim_node = AnimationNodeAnimation.new()
 				anim_node.animation = anim_name

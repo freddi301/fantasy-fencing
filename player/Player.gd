@@ -15,9 +15,9 @@ func _process(delta: float) -> void:
 	else:
 		current_camera = $CameraPivot/Arm/Camera3DFar
 	var main_camera: Camera3D = $CameraPivot/Arm/Camera3D
-	main_camera.global_position = main_camera.global_position.lerp(current_camera.global_position, delta * 3.0)
-	main_camera.global_basis = main_camera.global_basis.slerp(current_camera.global_basis, delta * 3.0)
-	main_camera.fov = lerp(main_camera.fov, current_camera.fov, delta * 3.0)
+	main_camera.global_position = main_camera.global_position.lerp(current_camera.global_position, delta * 5.0)
+	main_camera.global_basis = main_camera.global_basis.slerp(current_camera.global_basis, delta * 5.0)
+	main_camera.fov = lerp(main_camera.fov, current_camera.fov, delta * 5.0)
 		
 
 func _physics_process(delta: float) -> void:
@@ -80,7 +80,7 @@ func _physics_process(delta: float) -> void:
 	elif should_attack && attack_cardinal_direction == CardDir8.NW:
 		humanoid.playback.travel("Attack NW")
 	else:
-		var step_name = "Step " + CardDir8.keys()[enemy_cardinal_direction] + " " + CardDir8.keys()[move_cardinal_direction]
+		var step_name = "StepG " + CardDir8.keys()[enemy_cardinal_direction] + " " + CardDir8.keys()[move_cardinal_direction]
 		if humanoid.playback.get_current_node() == "Stance" &&  humanoid.animationTree.tree_root.has_node(step_name):
 			humanoid.playback.travel(step_name)
 
