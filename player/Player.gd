@@ -11,10 +11,10 @@ var input_device_id: int = 0
 func _process(delta: float) -> void:
 	var current_camera: Camera3D;
 	if lock_on:
-		current_camera = $CameraPivot/Arm/Camera3DNear
+		current_camera = $CameraPivot/Camera3DNear
 	else:
-		current_camera = $CameraPivot/Arm/Camera3DFar
-	var main_camera: Camera3D = $CameraPivot/Arm/Camera3D
+		current_camera = $CameraPivot/Camera3DFar
+	var main_camera: Camera3D = $CameraPivot/Camera3D
 	main_camera.global_position = main_camera.global_position.lerp(current_camera.global_position, delta * 5.0)
 	main_camera.global_basis = main_camera.global_basis.slerp(current_camera.global_basis, delta * 5.0)
 	main_camera.fov = lerp(main_camera.fov, current_camera.fov, delta * 5.0)
@@ -38,30 +38,28 @@ func _physics_process(delta: float) -> void:
 		0,
 		apply_deadzone(Input.get_joy_axis(input_device_id, JOY_AXIS_LEFT_Y))
 	)
+	if global_input_direction.length() < 0.3:
+		global_input_direction = Vector3.ZERO
+	#print("global_input_direction" + str(global_input_direction))
 	
-	#print("enemy " + humanoid.CardDir8.keys()[enemy_cardinal_direction])
+	#print(humanoid.model.global_basis * Vector3.FORWARD)
+	
+	var move_cardinal_direction = humanoid.get_relative_cardinal_direction(global_input_direction)
 	#print("move " + humanoid.CardDir8.keys()[move_cardinal_direction])
-	#print("enemy angle " + str(enemy_angle))
-	#print("move angle " + str(move_angle))
-	
-	var move_cardinal_direction = humanoid.get_move_cardinal_direction(global_input_direction)
-	var adjusted_global_input_direction = cameraPivot.global_basis * Vector3.FORWARD
-	if global_input_direction.length() > 0.1:
-		adjusted_global_input_direction = global_input_direction
-	var enemy_cardinal_direction = humanoid.get_enemy_cardinal_direction(lock_on, adjusted_global_input_direction)
-	
+		
+	var target_direction = cameraPivot.global_basis * Vector3.FORWARD
+	var closest_enemy = humanoid.get_closest_humanoid()
+	if lock_on && closest_enemy:
+		target_direction = closest_enemy.model.global_position - humanoid.model.global_position
+	var enemy_cardinal_direction = humanoid.get_relative_cardinal_direction(target_direction)
+	#print("enemy " + humanoid.CardDir8.keys()[enemy_cardinal_direction])
+
 	var attack_cardinal_direction = move_cardinal_direction
-	if move_cardinal_direction == humanoid.CardDir8.NONE:
+	if attack_cardinal_direction == humanoid.CardDir8.NONE:
 		attack_cardinal_direction = enemy_cardinal_direction
 	
-	var should_attack = Input.is_joy_button_pressed(input_device_id, JOY_BUTTON_X) && humanoid.playback.get_current_node() == "Stance"
-	
-	if should_attack && attack_cardinal_direction == humanoid.CardDir8.N:
-		humanoid.do_action_attack(humanoid.CardDir8.N)
-	elif should_attack && attack_cardinal_direction == humanoid.CardDir8.NE:
-		humanoid.do_action_attack(humanoid.CardDir8.NE)
-	elif should_attack && attack_cardinal_direction == humanoid.CardDir8.NW:
-		humanoid.do_action_attack(humanoid.CardDir8.NW)
+	if Input.is_joy_button_pressed(input_device_id, JOY_BUTTON_X):
+		humanoid.do_action_attack(attack_cardinal_direction)
 	else:
 		humanoid.do_action_step(enemy_cardinal_direction, move_cardinal_direction)
 
@@ -80,20 +78,20 @@ func camera_to_nearby_enemies():
 	for other in humanoids:
 		if other != humanoid:
 			var otherHumanoid := other as HumanoidType
-			var direction = humanoid.model.global_position - otherHumanoid.model.global_position
+			var direction = otherHumanoid.model.global_position - humanoid.model.global_position
 			var dist = direction.length()
-			if dist < 8.0:
+			if dist < 5.0:
 				var weight = 1.0 / pow(dist, 2.2)
 				weighted_sum += otherHumanoid.model.global_position * weight
 				total_weight += weight
 	if total_weight > 0.0:
 		var weighted_center = weighted_sum / total_weight
-		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - weighted_center).normalized())
+		targetCameraPivotGlobalBasis = Basis.looking_at((weighted_center - humanoid.model.global_position).normalized())
 
 func camera_to_nearest_enemy():
 	var nearest = humanoid.get_closest_humanoid()
 	if nearest:
-		targetCameraPivotGlobalBasis = Basis.looking_at((humanoid.model.global_position - nearest.model.global_position).normalized())
+		targetCameraPivotGlobalBasis = Basis.looking_at((nearest.model.global_position - humanoid.model.global_position).normalized())
 
 func apply_deadzone(value: float, lower_deadzone: float = 0.25, upper_deadzone: float = 0.9) -> float:
 	var abs_value := absf(value)

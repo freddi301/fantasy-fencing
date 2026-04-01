@@ -25,14 +25,14 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	
-	model.basis = Basis(model.basis.get_rotation_quaternion() * fix_blender_rotation(animationTree.get_root_motion_rotation()))
-	model.position += model.basis * fix_blender_position(animationTree.get_root_motion_position())
+	model.global_basis = Basis(model.global_basis.get_rotation_quaternion() * fix_blender_rotation(animationTree.get_root_motion_rotation()))
+	model.global_position += model.global_basis * fix_blender_position(animationTree.get_root_motion_position())
 
-func fix_blender_rotation(root_motion_rot: Quaternion):
-	return Quaternion(root_motion_rot.x, root_motion_rot.z, -root_motion_rot.y, root_motion_rot.w)
+func fix_blender_position(root_motion_pos: Vector3) -> Vector3:
+	return Vector3(-root_motion_pos.x, root_motion_pos.z, root_motion_pos.y)
 
-func fix_blender_position(root_motion_pos: Vector3):
-	return Vector3(root_motion_pos.x, root_motion_pos.z, -root_motion_pos.y)
+func fix_blender_rotation(root_motion_rot: Quaternion) -> Quaternion:
+	return Quaternion(-root_motion_rot.x, root_motion_rot.z, root_motion_rot.y, root_motion_rot.w)
 
 func get_closest_humanoid():
 	var closest = null
@@ -45,29 +45,13 @@ func get_closest_humanoid():
 				closest = other
 	return closest
 
-func get_move_cardinal_direction(global_input_direction: Vector3):
-	var move_diff = global_input_direction
-	move_diff = model.global_basis.inverse() * move_diff
-	var move_direction = Vector2(move_diff.x,move_diff.z)
-	var move_angle = rad_to_deg(move_direction.angle())
-	if move_angle < 0: move_angle += 360.0
-	var move_cardinal_direction := CardDir8.NONE
-	if global_input_direction.length() > 0.1:
-		move_cardinal_direction = get_cardinal8_direction(move_direction)
-	return move_cardinal_direction
-		
-func get_enemy_cardinal_direction(lock_on: bool, global_input_direction: Vector3):
-	var enemy_target_position = model.global_position - global_input_direction
-	var closest_enemy = get_closest_humanoid()
-	if lock_on && closest_enemy: enemy_target_position = closest_enemy.model.global_position
-	var enemy_diff = model.global_position - enemy_target_position
-	enemy_diff = model.global_basis.inverse() * enemy_diff
-	var enemy_direction = Vector2(enemy_diff.x,enemy_diff.z)
-	var enemy_angle = rad_to_deg(enemy_direction.angle())
-	if enemy_angle < 0: enemy_angle += 360.0
-	var enemy_cardinal_direction := CardDir8.NONE
-	enemy_cardinal_direction = get_cardinal8_direction(Vector2(enemy_diff.x,enemy_diff.z))
-	return enemy_cardinal_direction
+func get_relative_cardinal_direction(global_direction: Vector3):
+	var relative_diff = model.global_basis.inverse() * global_direction
+	var relative_direction = Vector2(relative_diff.x, relative_diff.z)
+	var relative_cardinal_direction := CardDir8.NONE
+	if global_direction.length() > 0.0:
+		relative_cardinal_direction = get_cardinal_direction(relative_direction)
+	return relative_cardinal_direction
 
 func do_action_attack(enemy_cardinal_direction: CardDir8):
 	var attack_name = "Attack " + CardDir8.keys()[enemy_cardinal_direction]
@@ -81,28 +65,21 @@ func do_action_step(enemy_cardinal_direction: CardDir8, move_cardinal_direction:
 	
 enum CardDir8 { NONE, N, NE, E, SE, S, SW, W, NW }
 
-func get_cardinal8_direction(input: Vector2) -> CardDir8:
-	
-	var degrees = rad_to_deg(input.angle())
-	if degrees < 0:
-		degrees += 360.0
-	
-	if degrees < 22.5 or degrees >= 337.5:
-		return CardDir8.E
-	elif degrees < 67.5:
-		return CardDir8.SE
-	elif degrees < 112.5:
-		return CardDir8.S
-	elif degrees < 157.5:
-		return CardDir8.SW
-	elif degrees < 202.5:
-		return CardDir8.W
-	elif degrees < 247.5:
-		return CardDir8.NW
-	elif degrees < 292.5:
-		return CardDir8.N
-	else:
-		return CardDir8.NE
+func get_cardinal_direction(input: Vector2) -> CardDir8:
+	if input == Vector2.ZERO: return CardDir8.NONE
+	var angle := rad_to_deg(input.angle())
+	if angle < 0: angle += 360.0
+	var sector := int((angle + 22.5) / 45.0) % 8
+	match sector:
+		0: return CardDir8.E
+		1: return CardDir8.SE
+		2: return CardDir8.S
+		3: return CardDir8.SW
+		4: return CardDir8.W
+		5: return CardDir8.NW
+		6: return CardDir8.N
+		7: return CardDir8.NE
+	return CardDir8.NONE
 
 func get_cardinal_opposite(dir: CardDir8) -> CardDir8:
 	match dir:

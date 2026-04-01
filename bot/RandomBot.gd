@@ -4,11 +4,12 @@ const HumanoidType = preload("res://humanoid/Humanoid.gd")
 @onready var humanoid: HumanoidType = $Humanoid
 
 func _process(delta: float) -> void:
-	var direction := Vector2(
+	var direction := Vector3(
 		randf() -0.5,
+		0.0,
 		randf() -0.5,
 	).normalized()
-	var cardinal_direction = humanoid.get_cardinal8_direction(direction)
+	var cardinal_direction = humanoid.get_relative_cardinal_direction(direction)
 	if (
 		cardinal_direction == humanoid.CardDir8.NW ||
 		cardinal_direction == humanoid.CardDir8.N ||

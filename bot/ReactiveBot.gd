@@ -7,8 +7,8 @@ func _process(delta: float) -> void:
 	var closest_humanoid = humanoid.get_closest_humanoid()
 	if closest_humanoid:
 		var direction = closest_humanoid.model.global_position - humanoid.model.global_position
-		var enemy_cardinal_direction = humanoid.get_enemy_cardinal_direction(true, direction)
-		if direction.length() < 2.3:
+		var enemy_cardinal_direction = humanoid.get_relative_cardinal_direction(direction)
+		if direction.length() < 2.1:
 			# attack
 			if (
 				enemy_cardinal_direction == humanoid.CardDir8.NW ||

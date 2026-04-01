@@ -9,18 +9,16 @@ script = ExtResource("1_k11pu")
 [node name="Humanoid" parent="." unique_id=626666122 instance=ExtResource("2_3c3w1")]
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1090574618]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
 
-[node name="Arm" type="Node3D" parent="CameraPivot" unique_id=429112581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4079692, 0)
+[node name="Camera3DFar" type="Camera3D" parent="CameraPivot" unique_id=1135675215]
+transform = Transform3D(1, -1.02115266e-07, 1.419097e-07, -2.2518452e-09, 0.80410594, 0.594486, -1.7481653e-07, -0.594486, 0.80410594, 1.489787e-07, 3.0019433, 1.7041178)
 
-[node name="Camera3DFar" type="Camera3D" parent="CameraPivot/Arm" unique_id=1135675215]
-transform = Transform3D(-1, 5.0143647e-08, -7.161253e-08, -2.251845e-09, 0.80410594, 0.59448606, 8.739376e-08, 0.59448606, -0.80410594, 0, 1.5939741, -1.7041179)
-
-[node name="Camera3DNear" type="Camera3D" parent="CameraPivot/Arm" unique_id=1253431393]
-transform = Transform3D(-1, 5.0143647e-08, -7.161253e-08, -1.1733084e-08, 0.73476076, 0.67832637, 8.6631836e-08, 0.67832637, -0.73476076, 0, 2.5235305, -2.2493105)
+[node name="Camera3DNear" type="Camera3D" parent="CameraPivot" unique_id=1253431393]
+transform = Transform3D(1, -1.0944483e-07, 1.3584737e-07, -1.1733085e-08, 0.7347608, 0.67832637, -1.7405462e-07, -0.67832637, 0.7347608, 1.9664095e-07, 3.9314997, 2.2493103)
 fov = 40.0
 
-[node name="Camera3D" type="Camera3D" parent="CameraPivot/Arm" unique_id=1424531463]
-transform = Transform3D(-1, 8.6964455e-08, -1.214166e-07, -2.251845e-09, 0.8041059, 0.594486, 1.4933099e-07, 0.594486, -0.8041059, 0, 1.5939741, -1.7041179)
+[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1424531463]
+transform = Transform3D(1, -1.3893607e-07, 1.9171381e-07, -2.2518452e-09, 0.804106, 0.594486, -2.3675376e-07, -0.594486, 0.804106, 1.489787e-07, 3.0019433, 1.7041178)
 visible = false
 current = true
