@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://bjulntxh1lu1"]
 
-[ext_resource type="PackedScene" uid="uid://si7dhkpyldi4" path="res://level/Graphics.tscn" id="1_rf2cd"]
+[ext_resource type="PackedScene" uid="uid://cifg5firyhbtw" path="res://level/GraphicsFast.tscn" id="1_rpqi1"]
 [ext_resource type="PackedScene" uid="uid://00opbrjvdgac" path="res://level/Logic.tscn" id="2_rpqi1"]
 [ext_resource type="PackedScene" uid="uid://36a0p7qua7d5" path="res://level/PlaygroundLevel.tscn" id="3_rpqi1"]
 
 [node name="Node3D" type="Node3D" unique_id=680195812]
 
-[node name="Graphics" parent="." unique_id=1819681982 instance=ExtResource("1_rf2cd")]
-
 [node name="Logic" parent="." unique_id=1895587160 instance=ExtResource("2_rpqi1")]
 
 [node name="PlaygroundLevel" parent="." unique_id=1367221211 instance=ExtResource("3_rpqi1")]
+
+[node name="GraphicsFast" parent="." unique_id=1819681982 instance=ExtResource("1_rpqi1")]

@@ -47,7 +47,7 @@ metadata/_custom_type_script = "uid://pfbnjh5d0ix6"
 [sub_resource type="Compositor" id="Compositor_lmdko"]
 compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_esudv")])
 
-[node name="Graphics" type="Node3D" unique_id=1819681982]
+[node name="GraphicsNice" type="Node3D" unique_id=1819681982]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1931419610]
 environment = SubResource("Environment_esudv")

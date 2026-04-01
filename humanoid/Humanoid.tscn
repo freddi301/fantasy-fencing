@@ -123,11 +123,12 @@ script = ExtResource("1_k11pu")
 
 [node name="Humanoid" parent="." unique_id=233050885 instance=ExtResource("2_oyfik")]
 
-[node name="WeaponMesh" parent="Humanoid" index="0" unique_id=1363054649]
+[node name="WeaponMesh" parent="Humanoid" index="0" unique_id=908566638]
 transform = Transform3D(0.999084, 0.027755452, 0.03256853, -0.019138444, 0.9705738, -0.24004169, -0.03827263, 0.23919849, 0.97021604, -0.447303, 1.1881827, -0.300884)
 visible = false
 
-[node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(233050885, 1082959337) index="0" unique_id=1576449221]
+[node name="Skeleton3D" parent="Humanoid/Armature" parent_id_path=PackedInt32Array(233050885, 115764362) index="0" unique_id=1834381634]
+bones/0/rotation = Quaternion(-0.7071068, 0, 0, 0.7071068)
 bones/1/position = Vector3(0.027484167, 0.04365261, 0.76056355)
 bones/1/rotation = Quaternion(0.7199782, -0.29822484, -0.23980953, 0.5789514)
 bones/3/rotation = Quaternion(-0.07490098, 0.21875806, -0.031469997, 0.97239107)

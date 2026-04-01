@@ -15,7 +15,7 @@ var players: Dictionary[int, PlayerType]
 func _process(delta: float) -> void:
 	var connected_joypads := Input.get_connected_joypads()
 	for input_device_id in connected_joypads:
-		if !players.has(input_device_id):
+		if !players.has(input_device_id) || !players[input_device_id]:
 			var new_player: PlayerType = player_scene.instantiate()
 			new_player.input_device_id = input_device_id
 			new_player.translate(Vector3(randf()*0.1,0,0))

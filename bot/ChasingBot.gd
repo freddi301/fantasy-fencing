@@ -4,25 +4,22 @@ const HumanoidType = preload("res://humanoid/Humanoid.gd")
 @onready var humanoid: HumanoidType = $Humanoid
 
 func _physics_process(delta: float) -> void:
-	humanoid.scheduled_global_move = Vector3.ZERO
-	var otherHumanoid = humanoid.get_closest_humanoid()
-	if otherHumanoid:
-		var thisHumanoid := humanoid as HumanoidType
-		var direction = thisHumanoid.model.global_position - otherHumanoid.model.global_position
-		# attack
-		if (
-			direction.length() < 2.2 &&
-			otherHumanoid.playback.get_current_node() == "Attack A" &&
-			otherHumanoid.playback.get_current_play_position() > 0.8 &&
-			otherHumanoid.playback.get_current_play_position() < 1.0
-		):
-			humanoid.scheduled_global_direction = direction.normalized()
-			humanoid.scheduledAttackA = true
-		# flee
-		elif direction.length() < 2.3:
-			humanoid.scheduled_global_direction = direction.normalized()
-			humanoid.scheduled_global_move = direction.normalized()
+	var closest_humanoid = humanoid.get_closest_humanoid()
+	if closest_humanoid:
+		var direction = closest_humanoid.model.global_position - humanoid.model.global_position
+		var enemy_cardinal_direction = humanoid.get_enemy_cardinal_direction(true, direction)
+		if direction.length() < 2.3:
+			# attack
+			if (
+				enemy_cardinal_direction == humanoid.CardDir8.NW ||
+				enemy_cardinal_direction == humanoid.CardDir8.N ||
+				enemy_cardinal_direction == humanoid.CardDir8.NE
+			):
+				humanoid.do_action_attack(enemy_cardinal_direction)
+			# flee
+			else:
+				var move_cardinal_direction = humanoid.get_cardinal_opposite(enemy_cardinal_direction)
+				humanoid.do_action_step(enemy_cardinal_direction, move_cardinal_direction)
 		# chase
-		elif direction.length() < 5.0:
-			humanoid.scheduled_global_direction = direction.normalized()
-			humanoid.scheduled_global_move = -direction.normalized()
+		elif direction.length() < 4.0 && direction.length() > 3.0:
+			humanoid.do_action_step(enemy_cardinal_direction, enemy_cardinal_direction)
