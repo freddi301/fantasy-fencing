@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 	if attack_cardinal_direction == humanoid.CardDir8.NONE:
 		attack_cardinal_direction = enemy_cardinal_direction
 	
-	if Input.is_joy_button_pressed(input_device_id, JOY_BUTTON_X):
+	if Input.is_joy_button_pressed(input_device_id, JOY_BUTTON_RIGHT_SHOULDER):
 		humanoid.do_action_attack(attack_cardinal_direction)
 	else:
 		humanoid.do_action_step(enemy_cardinal_direction, move_cardinal_direction)
