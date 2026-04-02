@@ -1,13 +1,27 @@
 import { Map, Record, Stack } from "immutable";
+import { writeFileSync } from "fs";
 
-type CharacterStatus = "still" | "movingLeft" | "movingRight";
-const CharacterState = Record({
-  status: "still" as CharacterStatus,
+const CharacterBaseState = {
   position: 0,
-});
-type CharacterState = ReturnType<typeof CharacterState>;
+};
 
-const arenaSize = { min: 1, max: 8 };
+type Direction = -1 | 1;
+
+const CharacterStateStill = Record({
+  ...CharacterBaseState,
+  status: "still" as const,
+});
+const CharacterStateMoving = Record({
+  ...CharacterBaseState,
+  status: "moving" as const,
+  direction: 1 as Direction,
+});
+
+type CharacterState =
+  | ReturnType<typeof CharacterStateStill>
+  | ReturnType<typeof CharacterStateMoving>;
+
+const arenaSize = { min: 1, max: 5 };
 
 const GameState = Record({
   characters: Map<string, CharacterState>(),
@@ -16,18 +30,31 @@ type GameState = ReturnType<typeof GameState>;
 
 const initialGameState = GameState({
   characters: Map([
-    ["myself", CharacterState({ status: "still", position: 3 })],
-    ["other", CharacterState({ status: "still", position: 6 })],
+    ["myself", CharacterStateStill({ position: 2 })],
+    ["other", CharacterStateStill({ position: 4 })],
   ]),
 });
 
-type CharacterAction = "moveLeft" | "moveRight" | undefined;
+const CharacterActionNothing = Record({
+  intent: "nothing" as const,
+});
+const CharacterActionMove = Record({
+  intent: "move" as const,
+  direction: 1 as Direction,
+});
+
+type CharacterAction =
+  | ReturnType<typeof CharacterActionNothing>
+  | ReturnType<typeof CharacterActionMove>;
 
 function getPossibleActions(state: CharacterState): Array<CharacterAction> {
+  const actions: Array<CharacterAction> = [];
+  actions.push(CharacterActionNothing());
   if (state.status === "still") {
-    return [undefined, "moveLeft", "moveRight"];
+    actions.push(CharacterActionMove({ direction: 1 }));
+    actions.push(CharacterActionMove({ direction: -1 }));
   }
-  return [undefined];
+  return actions;
 }
 
 function clamp(x: number, min: number, max: number) {
@@ -42,57 +69,53 @@ function advance(
 ): GameState {
   const characters = gameState.characters.map(
     (characterState, characterId): CharacterState => {
-      const action = actions.get(characterId);
+      const action = actions.get(characterId)!;
       switch (characterState.status) {
-        case "still": {
-          switch (action) {
-            case undefined: {
-              return characterState;
-            }
-            case "moveLeft": {
-              return CharacterState({
-                status: "movingLeft",
+        case "moving": {
+          switch (action.intent) {
+            case "nothing": {
+              return CharacterStateStill({
                 position: clamp(
-                  characterState.position - 1,
+                  characterState.position + characterState.direction,
                   arenaSize.min,
                   arenaSize.max
                 ),
               });
             }
-            case "moveRight": {
-              return CharacterState({
-                status: "movingLeft",
-                position: clamp(
-                  characterState.position + 1,
-                  arenaSize.min,
-                  arenaSize.max
-                ),
-              });
-            }
+            default:
+              throw new Error("impossible");
           }
         }
-        case "movingLeft": {
-          return CharacterState({
-            status: "still",
-            position: clamp(
-              characterState.position - 1,
-              arenaSize.min,
-              arenaSize.max
-            ),
-          });
+        case "still": {
+          switch (action.intent) {
+            case "nothing": {
+              return characterState;
+            }
+            case "move": {
+              if (
+                characterState.position + action.direction < arenaSize.min ||
+                characterState.position + action.direction > arenaSize.max
+              ) {
+                return CharacterStateStill({
+                  position: characterState.position,
+                });
+              }
+              return CharacterStateMoving({
+                direction: action.direction,
+                position: clamp(
+                  characterState.position + action.direction,
+                  arenaSize.min,
+                  arenaSize.max
+                ),
+              });
+            }
+            default:
+              throw new Error("impossible");
+          }
         }
-        case "movingRight": {
-          return CharacterState({
-            status: "still",
-            position: clamp(
-              characterState.position + 1,
-              arenaSize.min,
-              arenaSize.max
-            ),
-          });
-        }
+        default:
+          throw new Error("impossible");
       }
-      throw new Error("impossible");
     }
   );
   return GameState({
@@ -109,7 +132,6 @@ function makeGameGraph() {
   while (toExploreStates.size) {
     const oldState = toExploreStates.first()!;
     toExploreStates = toExploreStates.shift();
-    graph = graph.set(oldState, graph.get(oldState, Map()));
     for (const myselfAction of getPossibleActions(
       oldState.characters.get("myself")!
     )) {
@@ -133,7 +155,51 @@ function makeGameGraph() {
       }
     }
   }
-  console.log(graph.size);
+  return graph;
 }
 
-makeGameGraph();
+function immutableJsToString(value: any) {
+  return value.toString().replaceAll('"', "'");
+}
+
+function toGEXF(graph: Map<GameState, Map<Actions, GameState>>): string {
+  const nodes = new Set<string>();
+  const edges: { source: string; target: string; label: string }[] = [];
+
+  for (const [source, actions] of graph) {
+    nodes.add(immutableJsToString(source));
+    for (const [action, target] of actions) {
+      nodes.add(immutableJsToString(target));
+      edges.push({
+        source: immutableJsToString(source),
+        target: immutableJsToString(target),
+        label: immutableJsToString(action),
+      });
+    }
+  }
+
+  const nodeXml = [...nodes]
+    .map((id) => `      <node id="${id}" label="${id}" />`)
+    .join("\n");
+
+  const edgeXml = edges
+    .map(
+      (e, i) =>
+        `      <edge id="${i}" source="${e.source}" target="${e.target}" label="${e.label}" />`
+    )
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gexf xmlns="http://gexf.net/1.3" version="1.3">
+  <graph defaultedgetype="directed">
+    <nodes>
+${nodeXml}
+    </nodes>
+    <edges>
+${edgeXml}
+    </edges>
+  </graph>
+</gexf>`;
+}
+
+writeFileSync("game_graph.gexf", toGEXF(makeGameGraph()));
