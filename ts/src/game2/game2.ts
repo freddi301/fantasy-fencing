@@ -40,7 +40,7 @@
 //   high the game is strategic
 //   we want the game to be tactical (since modeling fighting game), research good numbers for this
 
-// global_node_count
+// global_node_count (aka state space complexity)
 //  min (too few makes game trivial)
 //  max (too many makes game unlearnable for perfect play)
 //  research what are good numbers
@@ -53,12 +53,20 @@
 //  min worth researching? maybe covered by other metrics
 //  max worth researching? maybe covered by other metrics
 
+// effective_branching_factor
+//   geometric mean of out_degree across all depth levels
+//   more stable than average out_degree since it smooths spikes at specific depths
+//   min research good formula
+//   max research good formula
+//   low game feels linear
+//   high game feels overwhelming
+
 // monotone_reachability_gradient
 //   the closer to victory the less options to win
 //   this ensures that to win you have make right choices consitently enough, or the opponent must mistake a lot
 //   research meaning and formula
 
-// harmonium
+// harmonium (aka node count distribution by depth)
 //   this comes from game design
 //   early game: few options, low merge, establish direction, learning the game
 //   mid game: more options, mid merge, more strategy, exploration
@@ -107,7 +115,7 @@
 // choice_symmetry
 //   reserach what it means
 
-// local_branching_entropy
+// local_branching_entropy (aka Shannon entropy)
 //   unpredicability of a decision
 //   high uncertainty, bluffing
 //   low almost deterministic play
@@ -121,7 +129,7 @@
 
 // if out_degree(d) ↑  ⇒ merge_ratio(d) must also ↑ to prevent state explosion
 
-// merge_ratio
+// merge_ratio (aka in/out-degree convergence ratio)
 //   how much paths collapse into one
 //   min research good formula
 //   max research good formula
@@ -148,7 +156,7 @@
 //   max research good formula
 //   avg min max research if useful
 
-// path_diveristy
+// path_diversity (aka Jaccard dissimilarity between paths)
 //   similarity between paths in terms of nodes they share
 //   min research good formula
 //   max research good formula
@@ -157,8 +165,8 @@
 //   high many paths are unique, meaningful choice
 //   we want it average-high, to make choices matter but not decision tree
 
-// centrality(node)
-//   number of unique paths passing through a node
+// centrality(node) (aka betweenness centrality)
+//   fraction of all shortest paths passing through a node
 //   detects highway/hub node
 //   min research good formula
 //   max research good formula
@@ -175,6 +183,14 @@
 //   max research good formula
 //   avg min max research if useful
 
+// girth
+//   length of the shortest cycle in the graph
+//   directly measures the minimum stalling loop length
+//   too short: players can stall trivially
+//   too long: loops are irrelevant in practice
+
+// betweenness_centrality(node) — see centrality(node)
+
 // diameter
 //   shortest path between any two nodes
 //   research if useful
@@ -184,6 +200,12 @@
 
 // interaction_density
 //   research
+
+// temperature (from Go)
+//   value of the best available move at a node — how much the game state can change from this point
+//   high: the node is volatile, one good move can swing the game
+//   low: the node is settled, moves have little impact
+//   relates to monotone_reachability_gradient: temperature should decrease as depth increases
 
 // at each node and depth there must be
 //  at least one edge to higher depth
