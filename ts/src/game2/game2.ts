@@ -33,6 +33,7 @@
 
 const spaceStep = 0.5; // in meters, the resolution of the spatial simulation
 const timeStep = 0.25; // in seconds, the resolution of the temporal simulation
+console.assert(timeStep >= 0.15, "human reaction hard limit");
 
 // this is our generated game graph
 // first level array index is state id
@@ -47,6 +48,23 @@ console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac
 const maxStateSpaceComplexity = Math.round(400 * timeStep);
 console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
+const terminalStateCount = graph.filter((edges) => edges.length === 0).length;
+const nonTerminalStateCount = stateSpaceComplexity - terminalStateCount;
+
+const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.length, 0);
+// lower bound: non-terminal nodes must average ≥ 2 edges
+//   ensures meaningful branching exists and cycles are possible (required for draw-by-design)
+console.assert(globalEdgeCount >= 2 * nonTerminalStateCount, "game too linear: non-terminal nodes average fewer than 2 choices");
+// upper bound: Hick's Law — RT = a + b*log2(n), a=0.15s, b=0.15s (empirical constants)
+//   solving for max options per player within timeStep: n = 2^((timeStep - a) / b)
+//   clamped to minimum 2 (a node with 1 option is not a decision)
+//   edges per node = k_p1 * k_p2 (simultaneous pair-choices), so max combined = n^2
+const hicksMaxOptionsPerPlayer = Math.max(2, Math.floor(2 ** ((timeStep - 0.15) / 0.15)));
+console.assert(
+  globalEdgeCount <= hicksMaxOptionsPerPlayer ** 2 * stateSpaceComplexity,
+  `game too dense: average out-degree exceeds Hick's Law limit of ${hicksMaxOptionsPerPlayer}^2 per node at timeStep=${timeStep}s`
+);
+
 // depth
 //   number of decision to win/lose, the shortest path from starting to ending nodes (without revisiting)
 //   min too short make game trivial
@@ -59,10 +77,6 @@ console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex
 // node_count(depth)
 //   controls the pacing/harmonium
 //   should be low at zero_depth, high at mid_depth, low at max_depth
-
-// global_edge_count
-//  min worth researching? maybe covered by other metrics
-//  max worth researching? maybe covered by other metrics
 
 // effective_branching_factor
 //   geometric mean of out_degree across all depth levels
@@ -131,8 +145,8 @@ console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex
 //   high uncertainty, bluffing
 //   low almost deterministic play
 
-// global_density
-//   how many edges per node
+// average_out_degree (aka globalEdgeCount / stateSpaceComplexity)
+//   average number of edges per node
 //   min research good formula
 //   max research good formula
 //   high complex, chaotic
@@ -208,6 +222,11 @@ console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex
 //   min research good formula
 //   max research good formula
 //   avg min max research if useful
+
+// global_density (aka graph density)
+//   globalEdgeCount / (stateSpaceComplexity * (stateSpaceComplexity - 1))
+//   fraction of all possible directed edges that actually exist, a value between 0 and 1
+//   research
 
 // interaction_density
 //   research
