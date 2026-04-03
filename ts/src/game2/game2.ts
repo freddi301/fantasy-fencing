@@ -1,34 +1,33 @@
 // this is a typescript file, all comments will eventually be converted to code
 
-// 2D real-time action fighting game
-// visually space and time appear nearly continuous, but the underlying simulation
-// is fully discrete at a resolution of 0.25 meters and 0.25 seconds per step
-// the game is designed like a simplified chess in real time:
-// the complete game graph is small enough so the game is completly solvable by brute force,
-// balance is validated under perfect play from both sides, infinite play time is an intended feature
-// where victory emerges only when one player deviates from optimal strategy
+// 2D action fighting game (real-time in visual presentation only)
+// visually space and time appear nearly continuous
+// the underlying simulation is fully discrete at a resolution of 0.25 meters and 0.25 seconds per step
+// the game is designed like a simplified chess with very limited time to decide:
+// the complete game graph is small enough so the game is completely solvable by brute force,
+// balance is validated under perfect play from both sides
+// under mutual optimal play the game loops indefinitely — this is a draw by design
+// victory emerges only when one player deviates from optimal strategy
 
-// this is a pvp duel game
-// the game is discrete in time and space
-// player state is the position of body and damage hitboxes
-// a player is dead when a damage hitbox overlaps it's body hitbox (no healthbar)
+// player state is the position of body and damage hitboxes, the current move, and the current frame
+// a player is dead when a damage hitbox overlaps its body hitbox (no healthbar)
 // players have the same set of moves
-// every move spans a fixed number of time slots, has prerequisites, and alters game state like position, damage hitbox, etc.
+// every move has frame data: a fixed duration in frames, prerequisites, and per-frame changes to game state like position and damage hitbox
 // players can choose their next move when the previous one finishes
 // this means that sometimes players decide simultaneously, sometimes only one player can decide, and sometimes neither can (when both are mid-move)
 // when deciding simultaneously, neither player knows the other's choice until both have committed
-// permuting the moves of both players produces all possible sequences of game states
-// sequences start from a finite set of starting configurations, they end with the death of either or both players
+// enumerating all combinations of moves from both players produces all possible sequences of game states
+// sequences start from a finite set of starting configurations.
+// they end with the death of either or both players
 
 // for analysis, we work with a simplified abstraction:
-// the game is expressed as a directed cyclic graph built from these sequences
+// we first enumerate all sequences by combining all moves from both players, then build a directed cyclic graph from those sequences
 // nodes are points where either or both players can make a choice
-// edges are the choices available to one or both players at that node
-// to balance the game we analyze the graph from the perspective of one player
-// where only one player decides we consider it as a simultaneous edge with one player having only one choice
+// edges are the pair of choices made by both players at that node (one choice per player)
+// where only one player decides, the other player's choice in the pair is their only available move
 
 // moves are handcrafted
-// all the graphs statisctis are used to check the balance of the game
+// all the graph statistics are used to check the balance of the game
 
 // metrics for balancing the game
 
