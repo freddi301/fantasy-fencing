@@ -31,43 +31,68 @@
 
 // metrics for balancing the game
 
-const spaceStep = 0.5; // in meters, the resolution of the spatial simulation
-const timeStep = 0.25; // in seconds, the resolution of the temporal simulation
+/** In meters — the resolution of the spatial simulation. */
+const spaceStep = 0.5;
+/** In seconds — the resolution of the temporal simulation. */
+const timeStep = 0.25;
 console.assert(timeStep >= 0.15, "human reaction hard limit");
 
-// this is our generated game graph
-// first level array index is state id
-// (first level array index, second level array index) is edge id
-// the number is target state id
+/**
+ * The generated game graph.
+ *
+ * - First-level index is the state id.
+ * - `graph[stateId][edgeIndex]` is the target state id of that edge.
+ */
 const graph: Array<Array<number>> = [];
 
+/** `true` only for state 0, the unique starting state. */
 const isInitialState = [true, ...new Array(graph.length - 1).fill(false)];
+/** `isTerminalState[stateId]` is `true` when the state has no outgoing edges (sink). */
 const isTerminalState = graph.map((edges) => edges.length === 0);
 
+/**
+ * Total number of distinct game states.
+ *
+ * Upper bound: humans can optimally recall ~400 distinct game situations per second of decision time.
+ * At `timeStep=1.0s` (deliberate tactical reasoning) → ~400 states.
+ */
 const stateSpaceComplexity = graph.length;
-// upper bound: humans can optimally recall ~400 distinct game situations per second of decision time
-// at timeStep=1.0s (deliberate tactical reasoning) → ~400 states
 console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac-toe");
 const maxStateSpaceComplexity = Math.round(400 * timeStep);
 console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
+/** Number of terminal states (sinks) in the graph. */
 const terminalStateCount = isTerminalState.filter(Boolean).length;
+/** Number of non-terminal states — nodes with at least one outgoing edge. */
 const nonTerminalStateCount = stateSpaceComplexity - terminalStateCount;
 
+/**
+ * Total number of directed edges across the entire graph.
+ *
+ * Lower bound: non-terminal nodes must average ≥ 2 edges,
+ * ensuring meaningful branching and making cycles possible (required for draw-by-design).
+ *
+ * Upper bound (Hick's Law): `RT = a + b·log₂(n)`, empirical constants `a=0.15s`, `b=0.15s`.
+ * Solving for max options per player within `timeStep`: `n = 2^((timeStep − a) / b)`.
+ * Clamped to minimum 2 (a node with 1 option is not a decision).
+ * Combined edge count per node = `k_p1 × k_p2`, so max = `n²`.
+ */
 const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.length, 0);
-// lower bound: non-terminal nodes must average ≥ 2 edges
-//   ensures meaningful branching exists and cycles are possible (required for draw-by-design)
 console.assert(globalEdgeCount >= 2 * nonTerminalStateCount, "game too linear: non-terminal nodes average fewer than 2 choices");
-// upper bound: Hick's Law — RT = a + b*log2(n), a=0.15s, b=0.15s (empirical constants)
-//   solving for max options per player within timeStep: n = 2^((timeStep - a) / b)
-//   clamped to minimum 2 (a node with 1 option is not a decision)
-//   edges per node = k_p1 * k_p2 (simultaneous pair-choices), so max combined = n^2
+/**
+ * Maximum meaningful choices per player per turn, derived from Hick's Law.
+ * @see {@link globalEdgeCount} for the full derivation.
+ */
 const hicksMaxOptionsPerPlayer = Math.max(2, Math.floor(2 ** ((timeStep - 0.15) / 0.15)));
 console.assert(
   globalEdgeCount <= hicksMaxOptionsPerPlayer ** 2 * stateSpaceComplexity,
   `game too dense: average out-degree exceeds Hick's Law limit of ${hicksMaxOptionsPerPlayer}^2 per node at timeStep=${timeStep}s`
 );
 
+/**
+ * Transpose of {@link graph}: `inverseGraph[targetId]` lists all source state ids
+ * with an edge into `targetId`.
+ */
 const inverseGraph: Array<Array<number>> = graph.map(() => []);
 graph.forEach((edges, sourceId) => {
   edges.forEach((targetId) => {
@@ -75,7 +100,11 @@ graph.forEach((edges, sourceId) => {
   });
 });
 
-// nodeShortestDistanceFromTerminal[nodeId] = distance
+/**
+ * Sink distance: shortest number of edges from each node to the nearest terminal state.
+ * Computed via BFS seeded from all terminal nodes over {@link inverseGraph}.
+ * Nodes unreachable from any terminal state retain `Infinity`.
+ */
 const nodeShortestDistanceFromTerminal = graph.map(() => Infinity);
 inverseGraph.forEach((_, targetId) => {
   if (isTerminalState[targetId]!) {
@@ -83,12 +112,18 @@ inverseGraph.forEach((_, targetId) => {
     assignNodeShortestDistanceFromTerminal(targetId, 1);
   }
 });
-function assignNodeShortestDistanceFromTerminal(targetId: number, depth: number) {
+/**
+ * Recursively propagates sink-distance values backwards through {@link inverseGraph}.
+ *
+ * @param targetId - The node whose predecessors should be updated.
+ * @param depth - The sink distance to assign to each predecessor.
+ */
+function assignNodeShortestDistanceFromTerminal(targetId: number, distance: number) {
   inverseGraph[targetId]!.forEach((sourceId) => {
-    if (depth < nodeShortestDistanceFromTerminal[sourceId]!) {
-      nodeShortestDistanceFromTerminal[sourceId] = depth;
+    if (distance < nodeShortestDistanceFromTerminal[sourceId]!) {
+      nodeShortestDistanceFromTerminal[sourceId] = distance;
     }
-    assignNodeShortestDistanceFromTerminal(sourceId, depth + 1);
+    assignNodeShortestDistanceFromTerminal(sourceId, distance + 1);
   });
 }
 
