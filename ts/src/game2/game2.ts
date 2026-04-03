@@ -41,6 +41,9 @@ console.assert(timeStep >= 0.15, "human reaction hard limit");
 // the number is target state id
 const graph: Array<Array<number>> = [];
 
+const isInitialState = [true, ...new Array(graph.length - 1).fill(false)];
+const isTerminalState = graph.map((edges) => edges.length === 0);
+
 const stateSpaceComplexity = graph.length;
 // upper bound: humans can optimally recall ~400 distinct game situations per second of decision time
 // at timeStep=1.0s (deliberate tactical reasoning) → ~400 states
@@ -48,7 +51,7 @@ console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac
 const maxStateSpaceComplexity = Math.round(400 * timeStep);
 console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
-const terminalStateCount = graph.filter((edges) => edges.length === 0).length;
+const terminalStateCount = isTerminalState.filter(Boolean).length;
 const nonTerminalStateCount = stateSpaceComplexity - terminalStateCount;
 
 const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.length, 0);
@@ -64,6 +67,13 @@ console.assert(
   globalEdgeCount <= hicksMaxOptionsPerPlayer ** 2 * stateSpaceComplexity,
   `game too dense: average out-degree exceeds Hick's Law limit of ${hicksMaxOptionsPerPlayer}^2 per node at timeStep=${timeStep}s`
 );
+
+const inverseGraph: Array<Array<number>> = graph.map(() => []);
+graph.forEach((edges, sourceId) => {
+  edges.forEach((targetId) => {
+    inverseGraph[targetId]!.push(sourceId);
+  });
+});
 
 // depth
 //   number of decision to win/lose, the shortest path from starting to ending nodes (without revisiting)
