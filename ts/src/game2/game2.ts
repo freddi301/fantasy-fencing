@@ -75,8 +75,29 @@ graph.forEach((edges, sourceId) => {
   });
 });
 
-// depth
-//   number of decision to win/lose, the shortest path from starting to ending nodes (without revisiting)
+// nodeShortestDistanceFromTerminal[nodeId] = distance
+const nodeShortestDistanceFromTerminal = graph.map(() => Infinity);
+inverseGraph.forEach((_, targetId) => {
+  if (isTerminalState[targetId]!) {
+    nodeShortestDistanceFromTerminal[targetId] = 0;
+    assignNodeShortestDistanceFromTerminal(targetId, 1);
+  }
+});
+function assignNodeShortestDistanceFromTerminal(targetId: number, depth: number) {
+  inverseGraph[targetId]!.forEach((sourceId) => {
+    if (depth < nodeShortestDistanceFromTerminal[sourceId]!) {
+      nodeShortestDistanceFromTerminal[sourceId] = depth;
+    }
+    assignNodeShortestDistanceFromTerminal(sourceId, depth + 1);
+  });
+}
+
+nodeShortestDistanceFromTerminal.forEach((distance, nodeId) => {
+  console.assert(distance !== Infinity, `node ${nodeId} is unreachable from terminal nodes`);
+});
+
+// graph average depth
+// minimum number of decision to win/lose, without revisiting
 //   min too short make game trivial
 //   max too long make game too complex
 //   average min max, reasearch if useful and actual formula
