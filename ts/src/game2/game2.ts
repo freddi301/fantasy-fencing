@@ -1,15 +1,13 @@
-// this is a typescript file, all comments will eventually be converted to code
-
 // 2D action fighting game (real-time in visual presentation only)
 // visually space and time appear nearly continuous
 // the underlying simulation is fully discrete at a resolution of spaceStep meters and timeStep seconds per step
-// the game is designed like a simplified chess with very limited time to decide:
-// the complete game graph is small enough so the game is completely solvable by brute force,
+// the game is designed like a simplified chess with very limited time to decide
+// the complete game graph is small enough so the game is completely solvable by brute force
 // balance is validated under perfect play from both sides
 // under mutual optimal play the game loops indefinitely — this is a draw by design
 // victory emerges only when one player deviates from optimal strategy
 
-// player state is the position of body and damage hitboxes, the current move, and the current frame
+// player state is the position of body and damage hitboxes, the current move, and the current move phase
 // a player is dead when a damage hitbox overlaps its body hitbox (no healthbar)
 // players have the same set of moves
 // every move has frame data: a fixed duration in frames, prerequisites, and per-frame changes to game state like position and damage hitbox
@@ -17,17 +15,21 @@
 // this means that sometimes players decide simultaneously, sometimes only one player can decide, and sometimes neither can (when both are mid-move)
 // when deciding simultaneously, neither player knows the other's choice until both have committed
 // enumerating all combinations of moves from both players produces all possible sequences of game states
-// sequences start from a finite set of starting configurations.
-// they end with the death of either or both players
+// game sequences start from a finite set of starting configurations
+// game sequences end with the death of either or both players
 
 // for analysis, we work with a simplified abstraction:
-// we first enumerate all sequences by combining all moves from both players, then build a directed cyclic graph from those sequences
+// we build a directed cyclic graph from those sequences from all possible sequences of game states
 // nodes are points where either or both players can make a choice
 // edges are the pair of choices made by both players at that node (one choice per player)
 // where only one player decides, the other player's choice in the pair is their only available move
 
 // moves are handcrafted
 // all the graph statistics are used to check the balance of the game
+
+// IMPORTANT!!!
+// in the first part we defined states and moves for the game (that can be tought as a graph)
+// but in the analisis graph node != state, edge != move
 
 // metrics for balancing the game
 
@@ -40,18 +42,24 @@ console.assert(timeStep >= 0.15, "human reaction hard limit");
 /**
  * The generated game graph.
  *
- * - First-level index is the state id.
- * - `graph[stateId][edgeIndex]` is the target state id of that edge.
+ * - First-level index is the node id.
+ * - `graph[nodeId][edgeIndex]` is the target node id of that edge.
  */
 const graph: Array<Array<number>> = [];
 
 /** `true` only for state 0, the unique starting state. */
-const isInitialState = [true, ...new Array(graph.length - 1).fill(false)];
-/** `isTerminalState[stateId]` is `true` when the state has no outgoing edges (sink). */
-const isTerminalState = graph.map((edges) => edges.length === 0);
+const isStart = [true, ...new Array(graph.length - 1).fill(false)];
+console.assert(isStart.filter(Boolean).length > 0, "there must be at least one start node");
+/** `isSink[nodeId]` is `true` when the node has no outgoing edges */
+const isSink = graph.map((edges) => edges.length === 0);
+console.assert(isSink.filter(Boolean).length > 0, "there must be at least one sink node");
+
+graph.forEach((edges, nodeId) => {
+  console.assert(!(isStart[nodeId]! && isSink[nodeId]!), `node ${nodeId} cannot be both a start and a sink`);
+});
 
 /**
- * Total number of distinct game states.
+ * Total number of distinct points of decision.
  *
  * Upper bound: humans can optimally recall ~400 distinct game situations per second of decision time.
  * At `timeStep=1.0s` (deliberate tactical reasoning) → ~400 states.
@@ -61,15 +69,15 @@ console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac
 const maxStateSpaceComplexity = Math.round(400 * timeStep);
 console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
-/** Number of terminal states (sinks) in the graph. */
-const terminalStateCount = isTerminalState.filter(Boolean).length;
+/** Number of sinks in the graph. */
+const sinkCount = isSink.filter(Boolean).length;
 /** Number of non-terminal states — nodes with at least one outgoing edge. */
-const nonTerminalStateCount = stateSpaceComplexity - terminalStateCount;
+const nonTerminalStateCount = stateSpaceComplexity - sinkCount;
 
 /**
  * Total number of directed edges across the entire graph.
  *
- * Lower bound: non-terminal nodes must average ≥ 2 edges,
+ * Lower bound: sink nodes must average ≥ 2 edges,
  * ensuring meaningful branching and making cycles possible (required for draw-by-design).
  *
  * Upper bound (Hick's Law): `RT = a + b·log₂(n)`, empirical constants `a=0.15s`, `b=0.15s`.
@@ -90,7 +98,30 @@ console.assert(
 );
 
 /**
- * Transpose of {@link graph}: `inverseGraph[targetId]` lists all source state ids
+ * Shortest number of edges from each node to the nearest start node
+ */
+const nodeStartDistance = graph.map(() => Infinity);
+graph.forEach((_, sourceId) => {
+  if (isStart[sourceId]!) {
+    nodeSinkDistance[sourceId] = 0;
+    assignNodeStartDistance(sourceId, 1);
+  }
+});
+function assignNodeStartDistance(sourceId: number, distance: number) {
+  graph[sourceId]!.forEach((targetId) => {
+    if (distance < nodeStartDistance[targetId]!) {
+      nodeStartDistance[targetId] = distance;
+    }
+    assignNodeStartDistance(targetId, distance + 1);
+  });
+}
+
+nodeStartDistance.forEach((distance, nodeId) => {
+  console.assert(distance !== Infinity, `node ${nodeId} is unreachable from starts`);
+});
+
+/**
+ * Transpose of {@link graph}: `inverseGraph[targetId]` lists all source node ids
  * with an edge into `targetId`.
  */
 const inverseGraph: Array<Array<number>> = graph.map(() => []);
@@ -101,35 +132,40 @@ graph.forEach((edges, sourceId) => {
 });
 
 /**
- * Sink distance: shortest number of edges from each node to the nearest terminal state.
- * Computed via BFS seeded from all terminal nodes over {@link inverseGraph}.
- * Nodes unreachable from any terminal state retain `Infinity`.
+ * Shortest number of edges from each node to the nearest sink
  */
-const nodeShortestDistanceFromTerminal = graph.map(() => Infinity);
+const nodeSinkDistance = graph.map(() => Infinity);
 inverseGraph.forEach((_, targetId) => {
-  if (isTerminalState[targetId]!) {
-    nodeShortestDistanceFromTerminal[targetId] = 0;
-    assignNodeShortestDistanceFromTerminal(targetId, 1);
+  if (isSink[targetId]!) {
+    nodeSinkDistance[targetId] = 0;
+    assignNodeSinkDistance(targetId, 1);
   }
 });
-/**
- * Recursively propagates sink-distance values backwards through {@link inverseGraph}.
- *
- * @param targetId - The node whose predecessors should be updated.
- * @param depth - The sink distance to assign to each predecessor.
- */
-function assignNodeShortestDistanceFromTerminal(targetId: number, distance: number) {
+function assignNodeSinkDistance(targetId: number, distance: number) {
   inverseGraph[targetId]!.forEach((sourceId) => {
-    if (distance < nodeShortestDistanceFromTerminal[sourceId]!) {
-      nodeShortestDistanceFromTerminal[sourceId] = distance;
+    if (distance < nodeSinkDistance[sourceId]!) {
+      nodeSinkDistance[sourceId] = distance;
     }
-    assignNodeShortestDistanceFromTerminal(sourceId, distance + 1);
+    assignNodeSinkDistance(sourceId, distance + 1);
   });
 }
 
-nodeShortestDistanceFromTerminal.forEach((distance, nodeId) => {
-  console.assert(distance !== Infinity, `node ${nodeId} is unreachable from terminal nodes`);
+nodeSinkDistance.forEach((distance, nodeId) => {
+  console.assert(distance !== Infinity, `node ${nodeId} is unreachable from sinks`);
 });
+
+graph.forEach((edges, sourceId) => {
+  if (isSink[sourceId]!) {
+    console.assert(nodeStartDistance[sourceId]! > 1, `game cannot end at first move`);
+  }
+});
+
+// for each start node, research min and max distance to sink, average?
+
+// for each sink node, research min and max distance to start, average?
+
+// implement a check to ensure no strating node favors a specific plyer
+// this rougly means that that players must be placed symmetrically in the arena in resting stance
 
 // graph average depth
 // minimum number of decision to win/lose, without revisiting
@@ -152,9 +188,9 @@ nodeShortestDistanceFromTerminal.forEach((distance, nodeId) => {
 //   low game feels linear
 //   high game feels overwhelming
 
-// monotone_reachability_gradient
 //   the closer to victory the less options to win
-//   this ensures that to win you have make right choices consitently enough, or the opponent must mistake a lot
+//   this ensures that to win you have make enough right choices in a row, or the opponent must mistake a lot
+//   since the game is for two players with same moveset this also means the close to defaut the more options to recover
 //   research meaning and formula
 
 // harmonium (aka node count distribution by depth)
