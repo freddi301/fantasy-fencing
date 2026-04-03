@@ -2,7 +2,7 @@
 
 // 2D action fighting game (real-time in visual presentation only)
 // visually space and time appear nearly continuous
-// the underlying simulation is fully discrete at a resolution of 0.25 meters and 0.25 seconds per step
+// the underlying simulation is fully discrete at a resolution of spaceStep meters and timeStep seconds per step
 // the game is designed like a simplified chess with very limited time to decide:
 // the complete game graph is small enough so the game is completely solvable by brute force,
 // balance is validated under perfect play from both sides
@@ -31,6 +31,22 @@
 
 // metrics for balancing the game
 
+const spaceStep = 0.5; // in meters, the resolution of the spatial simulation
+const timeStep = 0.25; // in seconds, the resolution of the temporal simulation
+
+// this is our generated game graph
+// first level array index is state id
+// (first level array index, second level array index) is edge id
+// the number is target state id
+const graph: Array<Array<number>> = [];
+
+const stateSpaceComplexity = graph.length;
+// upper bound: humans can optimally recall ~400 distinct game situations per second of decision time
+// at timeStep=1.0s (deliberate tactical reasoning) → ~400 states
+console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac-toe");
+const maxStateSpaceComplexity = Math.round(400 * timeStep);
+console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
+
 // depth
 //   number of decision to win/lose, the shortest path from starting to ending nodes (without revisiting)
 //   min too short make game trivial
@@ -39,11 +55,6 @@
 //   low the game is tactical
 //   high the game is strategic
 //   we want the game to be tactical (since modeling fighting game), research good numbers for this
-
-// global_node_count (aka state space complexity)
-//  min (too few makes game trivial)
-//  max (too many makes game unlearnable for perfect play)
-//  research what are good numbers
 
 // node_count(depth)
 //   controls the pacing/harmonium
