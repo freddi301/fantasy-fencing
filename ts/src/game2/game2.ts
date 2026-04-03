@@ -1,0 +1,192 @@
+// this is a typescript file, all comments will eventually be converted to code
+
+// 2D real-time action fighting game
+// visually space and time appear nearly continuous, but the underlying simulation
+// is fully discrete at a resolution of 0.25 meters and 0.25 seconds per step
+// the game is designed like a simplified chess in real time:
+// the complete game graph is small enough so the game is completly solvable by brute force,
+// balance is validated under perfect play from both sides, infinite play time is an intended feature
+// where victory emerges only when one player deviates from optimal strategy
+
+// this is a pvp duel game
+// the game is discrete in time and space
+// player state is the position of body and damage hitboxes
+// a player is dead when a damage hitbox overlaps it's body hitbox (no healthbar)
+// players have the same set of moves
+// every move spans a fixed number of time slots, has prerequisites, and alters game state like position, damage hitbox, etc.
+// players can choose their next move when the previous one finishes
+// this means that sometimes players decide simultaneously, sometimes only one player can decide, and sometimes neither can (when both are mid-move)
+// when deciding simultaneously, neither player knows the other's choice until both have committed
+// permuting the moves of both players produces all possible sequences of game states
+// sequences start from a finite set of starting configurations, they end with the death of either or both players
+
+// for analysis, we work with a simplified abstraction:
+// the game is expressed as a directed cyclic graph built from these sequences
+// nodes are points where either or both players can make a choice
+// edges are the choices available to one or both players at that node
+// to balance the game we analyze the graph from the perspective of one player
+// where only one player decides we consider it as a simultaneous edge with one player having only one choice
+
+// moves are handcrafted
+// all the graphs statisctis are used to check the balance of the game
+
+// metrics for balancing the game
+
+// depth
+//   number of decision to win/lose, the shortest path from starting to ending nodes (without revisiting)
+//   min too short make game trivial
+//   max too long make game too complex
+//   average min max, reasearch if useful and actual formula
+//   low the game is tactical
+//   high the game is strategic
+//   we want the game to be tactical (since modeling fighting game), research good numbers for this
+
+// global_node_count
+//  min (too few makes game trivial)
+//  max (too many makes game unlearnable for perfect play)
+//  research what are good numbers
+
+// node_count(depth)
+//   controls the pacing/harmonium
+//   should be low at zero_depth, high at mid_depth, low at max_depth
+
+// global_edge_count
+//  min worth researching? maybe covered by other metrics
+//  max worth researching? maybe covered by other metrics
+
+// monotone_reachability_gradient
+//   the closer to victory the less options to win
+//   this ensures that to win you have make right choices consitently enough, or the opponent must mistake a lot
+//   research meaning and formula
+
+// harmonium
+//   this comes from game design
+//   early game: few options, low merge, establish direction, learning the game
+//   mid game: more options, mid merge, more strategy, exploration
+//   late game: few options, high merge, high tension, hight stakes, resolition
+//   research formula, maybe bell curve
+
+// out_degree(node)
+//    number of choices at a node
+//    min research good formula
+//    max research good formula
+//    avg min max research if useful
+//    low makes game trivial
+//    high makes game too complex
+
+// out_degree(node, depth)
+//    this helps enforce harmonium, research good formula
+//    min research good formula
+//    max research good formula
+//    avg min max research if useful
+
+// in_degree(node)
+//   number of choices that lead to a node
+//   min research good formula
+//   max research good formula, investigate max_in_degree(node) ≤ ceil(avg_in_degree * 1.5)
+//   avg min max research if useful
+//   low too many unique paths, hard to learn for the player
+//   high creates too many hubs
+
+// in_degree(node, depth)
+//   research if useful
+
+// hubs
+//   states that are very easy to reach
+//   makes choices unintersting
+//   players tend to be too often in those states
+//   research formula to manage how many hubs and sensible in_degree out_degree
+
+// overlap
+//   shared successors between choices, how similar choices are in outcome
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+//   low makes choices meaningful
+//   high makes choices feel like illusion of choice
+
+// choice_symmetry
+//   reserach what it means
+
+// local_branching_entropy
+//   unpredicability of a decision
+//   high uncertainty, bluffing
+//   low almost deterministic play
+
+// global_density
+//   how many edges per node
+//   min research good formula
+//   max research good formula
+//   high complex, chaotic
+//   low simple, predictable
+
+// if out_degree(d) ↑  ⇒ merge_ratio(d) must also ↑ to prevent state explosion
+
+// merge_ratio
+//   how much paths collapse into one
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+//   low too many unique paths, hard to learn for the player
+//   high creates too many hubs, makes choices feel like illusion of choice
+
+// merge_ration(depth)
+//   influences pacing
+//   should increase with depth
+
+// path_count
+//   unique paths from start to terminal nodes
+//   measures total strategic space
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+//   low game is trivial
+//   high game too complex
+
+// path_count(depth)
+//   measures total strategic space
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+
+// path_diveristy
+//   similarity between paths in terms of nodes they share
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+//   low many paths are similar, illusion of choice
+//   high many paths are unique, meaningful choice
+//   we want it average-high, to make choices matter but not decision tree
+
+// centrality(node)
+//   number of unique paths passing through a node
+//   detects highway/hub node
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+//   high its a hub
+//   low forced play
+
+// centrality(node, depth)
+//   research if useful
+
+// strongly_connected_components
+//   detects loops, stalling
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+
+// diameter
+//   shortest path between any two nodes
+//   research if useful
+//   min research good formula
+//   max research good formula
+//   avg min max research if useful
+
+// interaction_density
+//   research
+
+// at each node and depth there must be
+//  at least one edge to higher depth
+//  at least one edge to lower depth
+//  this ensures that the game can be completed, and that the player can recover from mistakes
