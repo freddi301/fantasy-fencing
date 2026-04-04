@@ -7,6 +7,8 @@ const CharacterBaseState = {
 
 type Direction = -1 | 1;
 
+type CharacterId = "myself" | "other";
+
 const CharacterStateDead = Record({
   ...CharacterBaseState,
   status: "dead" as const,
@@ -24,6 +26,7 @@ const CharacterStateAttacking = Record({
   ...CharacterBaseState,
   status: "attacking" as const,
   direction: 1 as Direction,
+  phase: 1 as 1 | 2,
 });
 
 type CharacterState =
@@ -32,17 +35,17 @@ type CharacterState =
   | ReturnType<typeof CharacterStateMoving>
   | ReturnType<typeof CharacterStateAttacking>;
 
-const arenaSize = { min: 1, max: 5 };
+const arenaSize = 3;
 
 const GameState = Record({
-  characters: Map<string, CharacterState>(),
+  characters: Map<CharacterId, CharacterState>(),
 });
 type GameState = ReturnType<typeof GameState>;
 
 const initialGameState = GameState({
   characters: Map([
-    ["myself", CharacterStateStill({ position: 2 })],
-    ["other", CharacterStateStill({ position: 4 })],
+    ["myself", CharacterStateStill({ position: -1 })],
+    ["other", CharacterStateStill({ position: 1 })],
   ]),
 });
 
@@ -105,13 +108,14 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
             case "move": {
               return CharacterStateMoving({
                 direction: action.direction,
-                position: clamp(characterState.position + action.direction, arenaSize.min, arenaSize.max),
+                position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
               });
             }
             case "attack": {
               return CharacterStateAttacking({
                 direction: action.direction,
-                position: clamp(characterState.position + action.direction, arenaSize.min, arenaSize.max),
+                phase: 1,
+                position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
               });
             }
             default:
@@ -122,7 +126,7 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
           switch (action.intent) {
             case "nothing": {
               return CharacterStateStill({
-                position: clamp(characterState.position + characterState.direction, arenaSize.min, arenaSize.max),
+                position: clamp(characterState.position + characterState.direction, -arenaSize, arenaSize),
               });
             }
             default:
@@ -132,9 +136,20 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
         case "attacking": {
           switch (action.intent) {
             case "nothing": {
-              return CharacterStateStill({
-                position: clamp(characterState.position, arenaSize.min, arenaSize.max),
-              });
+              switch (characterState.phase) {
+                case 1:
+                  return CharacterStateAttacking({
+                    phase: 2,
+                    direction: characterState.direction,
+                    position: clamp(characterState.position, -arenaSize, arenaSize),
+                  });
+                case 2:
+                  return CharacterStateStill({
+                    position: clamp(characterState.position, -arenaSize, arenaSize),
+                  });
+                default:
+                  throw new Error("impossible");
+              }
             }
             default:
               throw new Error("impossible");
@@ -149,10 +164,10 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
   });
 }
 
-function isHit(characterId: string, gameState: GameState) {
+function isHit(characterId: CharacterId, gameState: GameState) {
   const myself = gameState.characters.get(characterId)!;
   return gameState.characters.some((other) => {
-    if (other.status == "attacking") {
+    if (other.status == "attacking" && other.phase === 1) {
       if (myself.position === other.position + other.direction) {
         return true;
       }
@@ -161,39 +176,7 @@ function isHit(characterId: string, gameState: GameState) {
   });
 }
 
-type Actions = Map<string, CharacterAction>;
-type GameGraph = Map<GameState, Map<Actions, GameState>>;
-
-function makeGameGraph() {
-  let graph: GameGraph = Map();
-  let toExploreStates = Stack([initialGameState]);
-  while (toExploreStates.size) {
-    const oldState = toExploreStates.first()!;
-    toExploreStates = toExploreStates.shift();
-    const gameStatus = getGameStatus(oldState);
-    graph = graph.set(oldState, graph.get(oldState, Map<Actions, GameState>()));
-    if (gameStatus === "ongoing") {
-      const myselfPossibleActions = getPossibleActions(oldState.characters.get("myself")!);
-      const otherPossibleActions = getPossibleActions(oldState.characters.get("other")!);
-      for (const myselfAction of myselfPossibleActions) {
-        for (const otherAction of otherPossibleActions) {
-          const actionsMap = Map([
-            ["myself", myselfAction],
-            ["other", otherAction],
-          ]);
-          const newState = advance(oldState, actionsMap);
-          graph = graph.set(oldState, graph.get(oldState)!.set(actionsMap, newState));
-          if (!graph.has(newState) && !toExploreStates.includes(newState)) {
-            toExploreStates = toExploreStates.unshift(newState);
-          }
-        }
-      }
-    }
-  }
-  return graph;
-}
-
-function isDead(characterId: string, gameState: GameState) {
+function isDead(characterId: CharacterId, gameState: GameState) {
   const character = gameState.characters.get(characterId)!;
   return character.status === "dead";
 }
@@ -210,16 +193,192 @@ function getGameStatus(gameState: GameState) {
   }
 }
 
-// const u = isHit(
-//   "myself",
-//   GameState({
-//     characters: Map<string, CharacterState>([
-//       ["myself", CharacterStateStill({ position: 2 })],
-//       ["other", CharacterStateAttacking({ position: 3, direction: -1 })],
-//     ]),
-//   })
-// );
-// console.log(u);
+type Actions = Map<CharacterId, CharacterAction>;
+type GameGraph = Map<GameState, Map<Actions, GameState>>;
+
+function safeAddNode(graph: GameGraph, source: GameState): GameGraph {
+  return graph.set(source, graph.get(source, Map<Actions, GameState>()));
+}
+
+function safeAddEdge(graph: GameGraph, source: GameState, action: Actions, target: GameState): GameGraph {
+  const existingTarget = graph.get(source)?.get(action);
+  if (existingTarget !== undefined && !existingTarget.equals(target)) {
+    throw new Error("inconsitent edge insertion");
+  }
+  return graph.set(source, graph.get(source, Map<Actions, GameState>()).set(action, target));
+}
+
+function makeGraph() {
+  let graph: GameGraph = Map();
+  let toExploreStates = Stack([initialGameState]);
+  while (toExploreStates.size) {
+    const oldState = toExploreStates.first()!;
+    toExploreStates = toExploreStates.shift();
+    graph = safeAddNode(graph, oldState);
+    if (getGameStatus(oldState) === "ongoing") {
+      const myselfPossibleActions = getPossibleActions(oldState.characters.get("myself")!);
+      const otherPossibleActions = getPossibleActions(oldState.characters.get("other")!);
+      if (!myselfPossibleActions.length) throw new Error("at least a noop is needed");
+      if (!otherPossibleActions.length) throw new Error("at least a noop is needed");
+      for (const myselfAction of myselfPossibleActions) {
+        for (const otherAction of otherPossibleActions) {
+          const actions = Map([
+            ["myself", myselfAction],
+            ["other", otherAction],
+          ]) as Actions;
+          const newState = advance(oldState, actions);
+          graph = safeAddEdge(graph, oldState, actions, newState);
+          if (!graph.has(newState) && !toExploreStates.includes(newState)) {
+            toExploreStates = toExploreStates.unshift(newState);
+          }
+        }
+      }
+    }
+  }
+  return graph;
+}
+
+const simulationGraph = makeGraph();
+
+/**
+ * A contracted version of the simulation graph with no-choice nodes removed.
+ *
+ * A no-choice node is one where the only available action pair is
+ * `{myself: nothing, other: nothing}` — both characters are mid-action
+ * so neither player has a real decision to make.
+ *
+ * Contraction: for every edge `A --action--> B` where B leads into a
+ * deterministic no-choice chain `B -> C -> ... -> Z`, replace it with a
+ * direct edge `A --action--> Z`, where Z is the first node with real choices
+ * (or a terminal sink). No-choice nodes are dropped entirely.
+ */
+const nothingAction: Actions = Map([
+  ["myself", CharacterActionNothing()],
+  ["other", CharacterActionNothing()],
+]);
+
+function isNoChoiceNode(graph: GameGraph, state: GameState): boolean {
+  const actions = graph.get(state)!;
+  if (getGameStatus(state) !== "ongoing") return false; // terminal nodes are not no-choice nodes
+  return actions.size === 1 && actions.has(nothingAction);
+}
+
+/** Follow the deterministic no-choice chain until reaching a real-choice node or a sink. */
+function resolveNoChoiceChain(graph: GameGraph, state: GameState): GameState {
+  let current = state;
+  while (isNoChoiceNode(graph, current)) {
+    current = graph.get(current)!.get(nothingAction)!;
+  }
+  return current;
+}
+
+function contractGraphByChoice(graph: GameGraph): GameGraph {
+  let contracted: GameGraph = Map();
+  for (const [state, actionsToTargets] of graph) {
+    if (!isNoChoiceNode(graph, state)) {
+      // drop intermediate no-choice nodes
+      const contractedActions = actionsToTargets.map((target) => resolveNoChoiceChain(graph, target));
+      contracted = contracted.set(state, contractedActions);
+    }
+  }
+  return contracted;
+}
+
+function flipCharacterState(state: CharacterState): CharacterState {
+  switch (state.status) {
+    case "moving":
+      return CharacterStateMoving({ position: -state.position, direction: -state.direction as Direction });
+    case "attacking":
+      return CharacterStateAttacking({ position: -state.position, phase: state.phase, direction: -state.direction as Direction });
+    default:
+      return state.set("position", -state.position);
+  }
+}
+
+function flipGameState(state: GameState): GameState {
+  return GameState({
+    characters: state.characters.map(flipCharacterState),
+  });
+}
+
+function flipCharacterAction(action: CharacterAction): CharacterAction {
+  switch (action.intent) {
+    case "move":
+      return CharacterActionMove({ direction: -action.direction as Direction });
+    case "attack":
+      return CharacterActionAttack({ direction: -action.direction as Direction });
+    default:
+      return action;
+  }
+}
+
+function flipActions(actions: Actions): Actions {
+  return actions.map(flipCharacterAction);
+}
+
+function characterFacingDirection(state: CharacterState): number {
+  return state.status === "moving" || state.status === "attacking" ? state.direction : 0;
+}
+
+/**
+ * Lexicographic canonical ordering: pick the representative where
+ * "myself" is on the left. Compares state vs its mirror on the first
+ * field that differs under flipping (positions, then directions).
+ */
+function needsFlipping(state: GameState): boolean {
+  const myself = state.characters.get("myself")!;
+  const other = state.characters.get("other")!;
+
+  const myselfIsOnTheRight = myself.position > 0;
+  const myselfIsOnTheLeft = myself.position < 0;
+  if (myselfIsOnTheRight) return true;
+  if (myselfIsOnTheLeft) return false;
+
+  // myself is at center — break tie by other's position
+  const otherIsOnTheRight = other.position > 0;
+  const otherIsOnTheLeft = other.position < 0;
+  if (otherIsOnTheRight) return true;
+  if (otherIsOnTheLeft) return false;
+
+  // both at center — break tie by facing direction
+  const myselfFacingRight = characterFacingDirection(myself) > 0;
+  const myselfFacingLeft = characterFacingDirection(myself) < 0;
+  if (myselfFacingRight) return true;
+  if (myselfFacingLeft) return false;
+
+  const otherFacingRight = characterFacingDirection(other) > 0;
+
+  return otherFacingRight;
+}
+
+/**
+ * always flip the game so that "myself" is on the left side of the arena
+ */
+function contractGraphByPositioning(graph: GameGraph): GameGraph {
+  let contracted: GameGraph = Map();
+  for (const [source, actionsToState] of graph) {
+    contracted = safeAddNode(contracted, needsFlipping(source) ? flipGameState(source) : source);
+    for (const [action, target] of actionsToState) {
+      contracted = safeAddEdge(
+        contracted,
+        needsFlipping(source) ? flipGameState(source) : source,
+        needsFlipping(source) ? flipActions(action) : action,
+        needsFlipping(target) ? flipGameState(target) : target
+      );
+    }
+  }
+  return contracted;
+}
+
+if (
+  !contractGraphByChoice(contractGraphByPositioning(simulationGraph)).equals(
+    contractGraphByPositioning(contractGraphByChoice(simulationGraph))
+  )
+) {
+  throw new Error("contractGraphByChoice and contractGraphByPositioning should commute");
+}
+
+export const contractedSimulationGraph = contractGraphByChoice(contractGraphByPositioning(simulationGraph));
 
 function immutableJsToString(value: any) {
   return value.toString().replaceAll('"', "'");
@@ -257,4 +416,4 @@ ${edgesGML}
 ]`;
 }
 
-writeFileSync("game_graph.gml", toGML(makeGameGraph()));
+writeFileSync("game_graph.gml", toGML(contractedSimulationGraph));

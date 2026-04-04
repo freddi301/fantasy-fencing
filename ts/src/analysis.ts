@@ -31,6 +31,12 @@
 // in the first part we defined states and moves for the game (that can be tought as a graph)
 // but in the analisis graph node != state, edge != move
 
+// Properties we want the game to have:
+// every choice matters, should feel very consequential, minimal neutrale edges and nodes
+// be within human limits of tactical reasoning under timeStep and Csikszentmihalyi
+// follow all the state of the art metrics for this type of game
+// skill ceiling without skill floor aka easy to learn, hard to master
+
 // metrics for balancing the game
 
 /** In meters — the resolution of the spatial simulation. */
@@ -159,6 +165,113 @@ graph.forEach((edges, sourceId) => {
     console.assert(nodeStartDistance[sourceId]! > 1, `game cannot end at first move`);
   }
 });
+
+// research Betweenness centrality, Closeness centrality, PageRank
+
+// Edge betweenness is the number of shortest paths between all pairs of nodes that pass through a given edge
+/*
+**Edge betweenness** is the number of shortest paths between all pairs of nodes that pass through a given edge.
+
+Formally for edge `(u, v)`:
+```
+betweenness(u,v) = Σ_{s≠t} [ shortest_paths_through(u,v)(s,t) / shortest_paths_total(s,t) ]
+```
+
+---
+
+### Intuition
+
+A high-betweenness edge is a **bottleneck** — remove it and many node pairs lose their shortest route to each other. It's a bridge in the flow of the graph.
+
+---
+
+### What it means in your game graph
+
+**High betweenness edge** → a specific `(state, action)` pair that most game trajectories must pass through. In fencing terms: a **pivotal transition** — a move that nearly every game sequence goes through, regardless of how play unfolds before or after.
+
+**Low betweenness edge** → a niche transition used only on one specific path. A specialist move.
+
+---
+
+### Why it's useful for game design
+
+| Finding | Design implication |
+|---|---|
+| One or two edges with overwhelmingly high betweenness | Game has a "funnel" — most play converges to one exchange, reducing strategic variety |
+| Betweenness evenly distributed | Many viable paths through the game — rich strategy |
+| High betweenness on edges near the start | Opening choices dominate the whole game |
+| High betweenness on edges near terminal nodes | Endgame is a bottleneck — one decisive exchange determines everything |
+
+*/
+
+// from every node, there must be at least one path to win, at least one to lose, at least one to draw
+
+/*
+Min 4 max 8 unique win sinks (per one player, not counting relative distance) adjust for 2 players, and lose conditions so
+
+Reachability loss per move, how many nodes become unreachable after and edge. Narrowing future. Low is low collmmitment move. High is high commitment more.
+
+Sink reachability delta per move. Less win option is sacrifice, less death options is defensive etc
+
+Win loss ratio shift per move, gives risk/reward quality to moves
+
+Move archetypes: by commitment, risk
+
+Enforce very small neutral region of nodes for the game
+*/
+
+/*
+## Reachability Delta: Nodes vs Sinks
+
+These measure fundamentally different things:
+
+| | Node reachability delta | Sink reachability delta |
+|---|---|---|
+| **Measures** | Strategic freedom | Tactical consequence |
+| **High value means** | Move closes off many positions | Move changes win/loss landscape sharply |
+| **Sensitive to** | Graph topology | Terminal structure |
+| **Blind to** | Whether lost nodes matter | Whether lost nodes were neutral |
+
+They can **diverge interestingly**:
+
+- **High node delta, low sink delta** — you commit to a region of the graph but your win/loss options barely change. Positional move with low tactical consequence. Repositioning.
+- **Low node delta, high sink delta** — you stay in similar territory but suddenly new kills are available or old ones close. Subtle but decisive. This is your **trap setup move**.
+- **Both high** — aggressive committed attack, opens kills but burns your escape routes.
+- **Both low** — pure neutral, safe cycling move.
+*/
+
+// properties for choices matter
+
+// Decision Sharpness
+// Value spread at each node — at a MAX node, compute max(children) - min(children). If this is near 0, all moves are equivalent and the choice doesn't matter. If it's near 1, one move wins and another loses. Average this across all nodes for a global score.
+// Regret — how much do you lose by playing the second-best move instead of the best? High average regret = choices are sharp and consequential.
+
+//Branching Relevance
+// Effective branching factor — not just how many edges a node has, but how many have distinct values. A node with 5 edges all valued at 0.5 has effective branching of 1. You want high actual branching with value diversity.
+// Trap density — proportion of nodes where at least one move leads to a strictly worse value class (e.g. from 0.5 to 0). These are the moments where mistakes are punished.
+
+// Graph Structure
+// Draw basin size — how many nodes are in the 0.5 region? Too large and the game feels endless and consequence-free. Too small and there's no tension, just a short forced win.
+// Win/loss reachability — from any given 0.5 node, how many moves away is the nearest value-1 or value-0 node? Short distances = the game is always on a knife edge. Very long distances = the neutral zone feels inert.
+// Bottleneck nodes — nodes that all winning paths pass through. If there are few of these, the game has clear dramatic turning points. Identifiable with max-flow / min-cut on the graph.
+
+// Information Theoretic
+// Policy entropy — a perfect player at a 0.5 node may have multiple equally-good 0.5 moves. High entropy here means the game has genuine strategic variety in draws. Low entropy means the optimal path is nearly forced and boring.
+// Mistake sensitivity — perturb the optimal policy slightly (play a random move with probability ε) and measure how much the win probability drops. High sensitivity = the game punishes imprecision, choices really matter.
+
+// avoid dominant regions
+
+// research game temparature
+
+// research non-degenerate game
+
+// oucome entropy, how decided is the game from this node?
+
+// avoid: I have 100 paths to victory but they all pass through one mandatory node
+
+// calcualte advantege
+
+// calculate entropy
 
 // for each start node, research min and max distance to sink, average?
 
