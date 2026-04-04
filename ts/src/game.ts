@@ -1,4 +1,4 @@
-import { Map, Record, Stack } from "immutable";
+import { Map, Record, Stack, Set } from "immutable";
 import { writeFileSync } from "fs";
 
 const CharacterBaseState = {
@@ -40,14 +40,16 @@ const arenaSize = 3;
 const GameState = Record({
   characters: Map<CharacterId, CharacterState>(),
 });
-type GameState = ReturnType<typeof GameState>;
+export type GameState = ReturnType<typeof GameState>;
 
-const initialGameState = GameState({
-  characters: Map([
-    ["myself", CharacterStateStill({ position: -1 })],
-    ["other", CharacterStateStill({ position: 1 })],
-  ]),
-});
+const initialGameStates = Set([
+  GameState({
+    characters: Map([
+      ["myself", CharacterStateStill({ position: -1 })],
+      ["other", CharacterStateStill({ position: 1 })],
+    ]),
+  }),
+]);
 
 const CharacterActionNothing = Record({
   intent: "nothing" as const,
@@ -193,8 +195,16 @@ function getGameStatus(gameState: GameState) {
   }
 }
 
+export function isStarting(gameState: GameState) {
+  return initialGameStates.has(gameState);
+}
+
+export function isTerminal(gameState: GameState) {
+  return getGameStatus(gameState) !== "ongoing";
+}
+
 type Actions = Map<CharacterId, CharacterAction>;
-type GameGraph = Map<GameState, Map<Actions, GameState>>;
+export type GameGraph = Map<GameState, Map<Actions, GameState>>;
 
 function safeAddNode(graph: GameGraph, source: GameState): GameGraph {
   return graph.set(source, graph.get(source, Map<Actions, GameState>()));
@@ -210,12 +220,12 @@ function safeAddEdge(graph: GameGraph, source: GameState, action: Actions, targe
 
 function makeGraph() {
   let graph: GameGraph = Map();
-  let toExploreStates = Stack([initialGameState]);
+  let toExploreStates = Stack(initialGameStates);
   while (toExploreStates.size) {
     const oldState = toExploreStates.first()!;
     toExploreStates = toExploreStates.shift();
     graph = safeAddNode(graph, oldState);
-    if (getGameStatus(oldState) === "ongoing") {
+    if (!isTerminal(oldState)) {
       const myselfPossibleActions = getPossibleActions(oldState.characters.get("myself")!);
       const otherPossibleActions = getPossibleActions(oldState.characters.get("other")!);
       if (!myselfPossibleActions.length) throw new Error("at least a noop is needed");
@@ -259,7 +269,7 @@ const nothingAction: Actions = Map([
 
 function isNoChoiceNode(graph: GameGraph, state: GameState): boolean {
   const actions = graph.get(state)!;
-  if (getGameStatus(state) !== "ongoing") return false; // terminal nodes are not no-choice nodes
+  if (isTerminal(state)) return false; // terminal nodes are not no-choice nodes
   return actions.size === 1 && actions.has(nothingAction);
 }
 

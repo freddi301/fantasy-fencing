@@ -1,3 +1,6 @@
+import { Map, Set } from "immutable";
+import { contractedSimulationGraph, GameGraph, GameState, isStarting, isTerminal } from "./game";
+
 // 2D action fighting game (real-time in visual presentation only)
 // visually space and time appear nearly continuous
 // the underlying simulation is fully discrete at a resolution of spaceStep meters and timeStep seconds per step
@@ -46,22 +49,23 @@ const timeStep = 0.25;
 console.assert(timeStep >= 0.15, "human reaction hard limit");
 
 /**
- * The generated game graph.
- *
- * - First-level index is the node id.
- * - `graph[nodeId][edgeIndex]` is the target node id of that edge.
+ * The generated game graph
  */
-const graph: Array<Array<number>> = [];
+const graph = contractedSimulationGraph;
+type Node = GameState;
+type Graph = GameGraph;
+const nodes = graph.keySeq().toSet();
 
-/** `true` only for state 0, the unique starting state. */
-const isStart = [true, ...new Array(graph.length - 1).fill(false)];
-console.assert(isStart.filter(Boolean).length > 0, "there must be at least one start node");
-/** `isSink[nodeId]` is `true` when the node has no outgoing edges */
-const isSink = graph.map((edges) => edges.length === 0);
-console.assert(isSink.filter(Boolean).length > 0, "there must be at least one sink node");
+/** Is it a game starting state? */
+const isStart = isStarting;
+console.assert(nodes.filter(isStart).size! > 0, "there must be at least one start node");
 
-graph.forEach((edges, nodeId) => {
-  console.assert(!(isStart[nodeId]! && isSink[nodeId]!), `node ${nodeId} cannot be both a start and a sink`);
+/** Is it game ending state? */
+const isSink = isTerminal;
+console.assert(nodes.filter(isTerminal).size! > 0, "there must be at least one sink node");
+
+nodes.forEach((node) => {
+  console.assert(!(isStart(node)! && isSink(node)!), `node ${node} cannot be both a start and a sink`);
 });
 
 /**
@@ -70,13 +74,13 @@ graph.forEach((edges, nodeId) => {
  * Upper bound: humans can optimally recall ~400 distinct game situations per second of decision time.
  * At `timeStep=1.0s` (deliberate tactical reasoning) → ~400 states.
  */
-const stateSpaceComplexity = graph.length;
+const stateSpaceComplexity = nodes.size;
 console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac-toe");
 const maxStateSpaceComplexity = Math.round(400 * timeStep);
 console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
 /** Number of sinks in the graph. */
-const sinkCount = isSink.filter(Boolean).length;
+const sinkCount = nodes.filter(isSink).size!;
 /** Number of non-terminal states — nodes with at least one outgoing edge. */
 const nonTerminalStateCount = stateSpaceComplexity - sinkCount;
 
@@ -91,7 +95,7 @@ const nonTerminalStateCount = stateSpaceComplexity - sinkCount;
  * Clamped to minimum 2 (a node with 1 option is not a decision).
  * Combined edge count per node = `k_p1 × k_p2`, so max = `n²`.
  */
-const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.length, 0);
+const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.size, 0);
 console.assert(globalEdgeCount >= 2 * nonTerminalStateCount, "game too linear: non-terminal nodes average fewer than 2 choices");
 /**
  * Maximum meaningful choices per player per turn, derived from Hick's Law.
@@ -106,63 +110,59 @@ console.assert(
 /**
  * Shortest number of edges from each node to the nearest start node
  */
-const nodeStartDistance = graph.map(() => Infinity);
-graph.forEach((_, sourceId) => {
-  if (isStart[sourceId]!) {
-    nodeSinkDistance[sourceId] = 0;
-    assignNodeStartDistance(sourceId, 1);
+let nodeStartDistance = graph.map(() => Infinity);
+graph.forEach((_, source) => {
+  if (isStart(source)) {
+    nodeStartDistance = nodeStartDistance.set(source, 0);
+    assignNodeStartDistance(source, 1);
   }
 });
-function assignNodeStartDistance(sourceId: number, distance: number) {
-  graph[sourceId]!.forEach((targetId) => {
-    if (distance < nodeStartDistance[targetId]!) {
-      nodeStartDistance[targetId] = distance;
+function assignNodeStartDistance(source: Node, distance: number) {
+  graph.get(source)!.forEach((target) => {
+    if (distance < nodeStartDistance.get(target)!) {
+      nodeStartDistance = nodeStartDistance.set(target, distance);
+      assignNodeStartDistance(target, distance + 1);
     }
-    assignNodeStartDistance(targetId, distance + 1);
   });
 }
 
-nodeStartDistance.forEach((distance, nodeId) => {
-  console.assert(distance !== Infinity, `node ${nodeId} is unreachable from starts`);
+nodeStartDistance.forEach((distance, node) => {
+  console.assert(distance !== Infinity, `node ${node} is unreachable from starts`);
 });
 
-/**
- * Transpose of {@link graph}: `inverseGraph[targetId]` lists all source node ids
- * with an edge into `targetId`.
- */
-const inverseGraph: Array<Array<number>> = graph.map(() => []);
-graph.forEach((edges, sourceId) => {
-  edges.forEach((targetId) => {
-    inverseGraph[targetId]!.push(sourceId);
+let predecessors: Map<Node, Set<Node>> = graph.map(() => Set());
+graph.forEach((edges, source) => {
+  edges.forEach((target) => {
+    predecessors = predecessors.set(target, predecessors.get(target)!.add(source));
   });
 });
 
 /**
  * Shortest number of edges from each node to the nearest sink
  */
-const nodeSinkDistance = graph.map(() => Infinity);
-inverseGraph.forEach((_, targetId) => {
-  if (isSink[targetId]!) {
-    nodeSinkDistance[targetId] = 0;
-    assignNodeSinkDistance(targetId, 1);
+let nodeSinkDistance = graph.map(() => Infinity);
+predecessors.forEach((_, target) => {
+  if (isSink(target)) {
+    nodeSinkDistance = nodeSinkDistance.set(target, 0);
+    assignNodeSinkDistance(target, 1);
   }
 });
-function assignNodeSinkDistance(targetId: number, distance: number) {
-  inverseGraph[targetId]!.forEach((sourceId) => {
-    if (distance < nodeSinkDistance[sourceId]!) {
-      nodeSinkDistance[sourceId] = distance;
+function assignNodeSinkDistance(target: Node, distance: number) {
+  predecessors.get(target)!.forEach((source) => {
+    if (distance < nodeSinkDistance.get(source)!) {
+      nodeSinkDistance = nodeSinkDistance.set(source, distance);
+      assignNodeSinkDistance(source, distance + 1);
     }
-    assignNodeSinkDistance(sourceId, distance + 1);
   });
 }
 
-nodeSinkDistance.forEach((distance, nodeId) => {
-  console.assert(distance !== Infinity, `node ${nodeId} is unreachable from sinks`);
+nodeSinkDistance.forEach((distance, node) => {
+  console.assert(distance !== Infinity, `node ${node} is unreachable from sinks`);
 });
 
-graph.forEach((edges, sourceId) => {
-  if (isSink[sourceId]!) {
-    console.assert(nodeStartDistance[sourceId]! > 1, `game cannot end at first move`);
+graph.forEach((_, source) => {
+  if (isSink(source)) {
+    console.assert(nodeStartDistance.get(source)! > 1, `game cannot end at first move`);
   }
 });
 
