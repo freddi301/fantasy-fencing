@@ -9,10 +9,6 @@ type Direction = -1 | 1;
 
 type CharacterId = "myself" | "other";
 
-const CharacterStateDead = Record({
-  ...CharacterBaseState,
-  status: "dead" as const,
-});
 const CharacterStateStill = Record({
   ...CharacterBaseState,
   status: "still" as const,
@@ -30,7 +26,6 @@ const CharacterStateAttacking = Record({
 });
 
 type CharacterState =
-  | ReturnType<typeof CharacterStateDead>
   | ReturnType<typeof CharacterStateStill>
   | ReturnType<typeof CharacterStateMoving>
   | ReturnType<typeof CharacterStateAttacking>;
@@ -87,80 +82,73 @@ function clamp(x: number, min: number, max: number) {
 }
 
 function advance(gameState: GameState, actions: Map<string, CharacterAction>): GameState {
-  const characters = gameState.characters
-    .map((characterState, characterId, characters) => {
-      if (isHit(characterId, GameState({ characters }))) {
-        return CharacterStateDead({
-          position: characterState.position,
-        });
+  for (const [characterId] of gameState.characters) {
+    if (isHit(characterId, GameState(gameState))) {
+      throw new Error("cannot simulate past death");
+    }
+  }
+  const characters = gameState.characters.map((characterState, characterId): CharacterState => {
+    const action = actions.get(characterId)!;
+    switch (characterState.status) {
+      case "still": {
+        switch (action.intent) {
+          case "nothing": {
+            return characterState;
+          }
+          case "move": {
+            return CharacterStateMoving({
+              direction: action.direction,
+              position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
+            });
+          }
+          case "attack": {
+            return CharacterStateAttacking({
+              direction: action.direction,
+              phase: 1,
+              position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
+            });
+          }
+          default:
+            throw new Error("impossible");
+        }
       }
-      return characterState;
-    })
-    .map((characterState, characterId): CharacterState => {
-      const action = actions.get(characterId)!;
-      switch (characterState.status) {
-        case "dead": {
-          return characterState;
-        }
-        case "still": {
-          switch (action.intent) {
-            case "nothing": {
-              return characterState;
-            }
-            case "move": {
-              return CharacterStateMoving({
-                direction: action.direction,
-                position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
-              });
-            }
-            case "attack": {
-              return CharacterStateAttacking({
-                direction: action.direction,
-                phase: 1,
-                position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
-              });
-            }
-            default:
-              throw new Error("impossible");
+      case "moving": {
+        switch (action.intent) {
+          case "nothing": {
+            return CharacterStateStill({
+              position: clamp(characterState.position + characterState.direction, -arenaSize, arenaSize),
+            });
           }
+          default:
+            throw new Error("impossible");
         }
-        case "moving": {
-          switch (action.intent) {
-            case "nothing": {
-              return CharacterStateStill({
-                position: clamp(characterState.position + characterState.direction, -arenaSize, arenaSize),
-              });
-            }
-            default:
-              throw new Error("impossible");
-          }
-        }
-        case "attacking": {
-          switch (action.intent) {
-            case "nothing": {
-              switch (characterState.phase) {
-                case 1:
-                  return CharacterStateAttacking({
-                    phase: 2,
-                    direction: characterState.direction,
-                    position: clamp(characterState.position, -arenaSize, arenaSize),
-                  });
-                case 2:
-                  return CharacterStateStill({
-                    position: clamp(characterState.position, -arenaSize, arenaSize),
-                  });
-                default:
-                  throw new Error("impossible");
-              }
-            }
-            default:
-              throw new Error("impossible");
-          }
-        }
-        default:
-          throw new Error("impossible");
       }
-    });
+      case "attacking": {
+        switch (action.intent) {
+          case "nothing": {
+            switch (characterState.phase) {
+              case 1:
+                return CharacterStateAttacking({
+                  phase: 2,
+                  direction: characterState.direction,
+                  position: clamp(characterState.position, -arenaSize, arenaSize),
+                });
+              case 2:
+                return CharacterStateStill({
+                  position: clamp(characterState.position, -arenaSize, arenaSize),
+                });
+              default:
+                throw new Error("impossible");
+            }
+          }
+          default:
+            throw new Error("impossible");
+        }
+      }
+      default:
+        throw new Error("impossible");
+    }
+  });
   return GameState({
     characters,
   });
@@ -178,17 +166,12 @@ function isHit(characterId: CharacterId, gameState: GameState) {
   });
 }
 
-function isDead(characterId: CharacterId, gameState: GameState) {
-  const character = gameState.characters.get(characterId)!;
-  return character.status === "dead";
-}
-
 function getGameStatus(gameState: GameState) {
-  if (isDead("myself", gameState) && isDead("other", gameState)) {
+  if (isHit("myself", gameState) && isHit("other", gameState)) {
     return "draw";
-  } else if (isDead("myself", gameState)) {
+  } else if (isHit("myself", gameState)) {
     return "lost";
-  } else if (isDead("other", gameState)) {
+  } else if (isHit("other", gameState)) {
     return "won";
   } else {
     return "ongoing";
