@@ -3,7 +3,7 @@ import { contractedSimulationGraph, GameGraph, GameState, isStarting, isTerminal
 
 // 2D action fighting game (real-time in visual presentation only)
 // visually space and time appear nearly continuous
-// the underlying simulation is fully discrete at a resolution of spaceStep meters and timeStep seconds per step
+// the underlying simulation is fully discrete at a resolution of spaceStep meters and simulationTimeStep seconds per step
 // the game is designed like a simplified chess with very limited time to decide
 // the complete game graph is small enough so the game is completely solvable by brute force
 // balance is validated under perfect play from both sides
@@ -36,7 +36,7 @@ import { contractedSimulationGraph, GameGraph, GameState, isStarting, isTerminal
 
 // Properties we want the game to have:
 // every choice matters, should feel very consequential, minimal neutrale edges and nodes
-// be within human limits of tactical reasoning under timeStep and Csikszentmihalyi
+// be within human limits of tactical reasoning under decisionTimeStep and Csikszentmihalyi
 // follow all the state of the art metrics for this type of game
 // skill ceiling without skill floor aka easy to learn, hard to master
 
@@ -45,15 +45,19 @@ import { contractedSimulationGraph, GameGraph, GameState, isStarting, isTerminal
 /** In meters — the resolution of the spatial simulation. */
 const spaceStep = 0.5;
 /** In seconds — the resolution of the temporal simulation. */
-const timeStep = 0.25;
-console.assert(timeStep >= 0.15, "human reaction hard limit");
+const simulationTimeStep = 0.25;
+console.assert(simulationTimeStep >= 0.15, "human reaction hard limit");
+
+/**
+ * TODO calcualte, might be average or per node
+ */
+const decisionTimeStep = NaN;
 
 /**
  * The generated game graph
  */
 const graph = contractedSimulationGraph;
 type Node = GameState;
-type Graph = GameGraph;
 const nodes = graph.keySeq().toSet();
 
 /** Is it a game starting state? */
@@ -63,6 +67,11 @@ console.assert(nodes.filter(isStart).size! > 0, "there must be at least one star
 /** Is it game ending state? */
 const isSink = isTerminal;
 console.assert(nodes.filter(isTerminal).size! > 0, "there must be at least one sink node");
+graph.forEach((edges, source) => {
+  if (isSink(source)) {
+    console.assert(edges.size === 0, `sink node ${source} cannot have outgoing edges`);
+  }
+});
 
 nodes.forEach((node) => {
   console.assert(!(isStart(node)! && isSink(node)!), `node ${node} cannot be both a start and a sink`);
@@ -70,19 +79,19 @@ nodes.forEach((node) => {
 
 /**
  * Total number of distinct points of decision.
- *
+ * TODO review this
  * Upper bound: humans can optimally recall ~400 distinct game situations per second of decision time.
  * At `timeStep=1.0s` (deliberate tactical reasoning) → ~400 states.
  */
 const stateSpaceComplexity = nodes.size;
 console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac-toe");
-const maxStateSpaceComplexity = Math.round(400 * timeStep);
+const maxStateSpaceComplexity = Math.round(400 * decisionTimeStep);
 console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
 /** Number of sinks in the graph. */
 const sinkCount = nodes.filter(isSink).size!;
 /** Number of non-terminal states — nodes with at least one outgoing edge. */
-const nonTerminalStateCount = stateSpaceComplexity - sinkCount;
+const nonTerminalNodeCount = stateSpaceComplexity - sinkCount;
 
 /**
  * Total number of directed edges across the entire graph.
@@ -90,22 +99,28 @@ const nonTerminalStateCount = stateSpaceComplexity - sinkCount;
  * Lower bound: sink nodes must average ≥ 2 edges,
  * ensuring meaningful branching and making cycles possible (required for draw-by-design).
  *
+ * TODO refactor hicks part
  * Upper bound (Hick's Law): `RT = a + b·log₂(n)`, empirical constants `a=0.15s`, `b=0.15s`.
  * Solving for max options per player within `timeStep`: `n = 2^((timeStep − a) / b)`.
  * Clamped to minimum 2 (a node with 1 option is not a decision).
  * Combined edge count per node = `k_p1 × k_p2`, so max = `n²`.
  */
 const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.size, 0);
-console.assert(globalEdgeCount >= 2 * nonTerminalStateCount, "game too linear: non-terminal nodes average fewer than 2 choices");
+console.assert(globalEdgeCount >= 2 * nonTerminalNodeCount, "game too linear: non-terminal nodes average fewer than 2 choices");
 /**
  * Maximum meaningful choices per player per turn, derived from Hick's Law.
  * @see {@link globalEdgeCount} for the full derivation.
  */
-const hicksMaxOptionsPerPlayer = Math.max(2, Math.floor(2 ** ((timeStep - 0.15) / 0.15)));
+const hicksMaxOptionsPerPlayer = Math.max(2, Math.floor(2 ** ((decisionTimeStep - 0.15) / 0.15)));
 console.assert(
   globalEdgeCount <= hicksMaxOptionsPerPlayer ** 2 * stateSpaceComplexity,
-  `game too dense: average out-degree exceeds Hick's Law limit of ${hicksMaxOptionsPerPlayer}^2 per node at timeStep=${timeStep}s`
+  `game too dense: average out-degree exceeds Hick's Law limit of ${hicksMaxOptionsPerPlayer}^2 per node`
 );
+
+/** TODO */
+const globalBranchingFactorCombinedChoices = globalEdgeCount / nonTerminalNodeCount;
+/** TODO player perceives only own choices?! maybe count precisely per node*/
+const globalBranchingFactorPerPlayer = Math.sqrt(globalBranchingFactorCombinedChoices);
 
 /**
  * Shortest number of edges from each node to the nearest start node
@@ -165,6 +180,13 @@ graph.forEach((_, source) => {
     console.assert(nodeStartDistance.get(source)! > 1, `game cannot end at first move`);
   }
 });
+
+// check for expected game length
+// Depth distribution (harmonium), nodeCount(depth) histogram, flat pacing, no arc
+// Decision sharpness (regret), illusion of choice, all moves equivalent
+// Advantage monotonicity, tension doesn't build toward resolution
+// Girth, shortest cycle length, trivial stalling loops
+// Merge ratio, avgInDegree / avgOutDegree by depth, state explosion, or over-convergence (hub problem)
 
 // research Betweenness centrality, Closeness centrality, PageRank
 

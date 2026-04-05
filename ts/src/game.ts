@@ -282,6 +282,12 @@ function resolveNoChoiceChain(graph: GameGraph, state: GameState): GameState {
   return current;
 }
 
+/**
+ * TODO
+ * we need to track when last decision occurred
+ * since we are removing no-choice nodes
+ * at every node players had different amount of time to think
+ */
 function contractGraphByChoice(graph: GameGraph): GameGraph {
   let contracted: GameGraph = Map();
   for (const [state, actionsToTargets] of graph) {
