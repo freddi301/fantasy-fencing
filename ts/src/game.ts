@@ -1,5 +1,4 @@
 import { Map, Record, Stack, Set } from "immutable";
-import { writeFileSync } from "fs";
 
 const CharacterBaseState = {
   position: 0,
@@ -24,11 +23,18 @@ const CharacterStateAttacking = Record({
   direction: 1 as Direction,
   phase: 1 as 1 | 2,
 });
+const CharacterStateJudging = Record({
+  ...CharacterBaseState,
+  status: "judging" as const,
+  direction: 1 as Direction,
+  phase: 1 as 1 | 2 | 3,
+});
 
 type CharacterState =
   | ReturnType<typeof CharacterStateStill>
   | ReturnType<typeof CharacterStateMoving>
-  | ReturnType<typeof CharacterStateAttacking>;
+  | ReturnType<typeof CharacterStateAttacking>
+  | ReturnType<typeof CharacterStateJudging>;
 
 const arenaSize = 3;
 
@@ -49,6 +55,9 @@ const initialGameStates = Set([
 const CharacterActionNothing = Record({
   intent: "nothing" as const,
 });
+const CharacterActionWait = Record({
+  intent: "wait" as const,
+});
 const CharacterActionMove = Record({
   intent: "move" as const,
   direction: 1 as Direction,
@@ -57,20 +66,30 @@ const CharacterActionAttack = Record({
   intent: "attack" as const,
   direction: 1 as Direction,
 });
+const CharacterActionJudge = Record({
+  intent: "judge" as const,
+  direction: 1 as Direction,
+});
 
 type CharacterAction =
   | ReturnType<typeof CharacterActionNothing>
+  | ReturnType<typeof CharacterActionWait>
   | ReturnType<typeof CharacterActionMove>
-  | ReturnType<typeof CharacterActionAttack>;
+  | ReturnType<typeof CharacterActionAttack>
+  | ReturnType<typeof CharacterActionJudge>;
 
 function getPossibleActions(state: CharacterState): Array<CharacterAction> {
   const actions: Array<CharacterAction> = [];
-  actions.push(CharacterActionNothing());
   if (state.status === "still") {
+    actions.push(CharacterActionWait());
     actions.push(CharacterActionMove({ direction: 1 }));
     actions.push(CharacterActionMove({ direction: -1 }));
     actions.push(CharacterActionAttack({ direction: 1 }));
     actions.push(CharacterActionAttack({ direction: -1 }));
+    actions.push(CharacterActionJudge({ direction: 1 }));
+    actions.push(CharacterActionJudge({ direction: -1 }));
+  } else {
+    actions.push(CharacterActionNothing());
   }
   return actions;
 }
@@ -92,7 +111,7 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
     switch (characterState.status) {
       case "still": {
         switch (action.intent) {
-          case "nothing": {
+          case "wait": {
             return characterState;
           }
           case "move": {
@@ -103,6 +122,13 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
           }
           case "attack": {
             return CharacterStateAttacking({
+              direction: action.direction,
+              phase: 1,
+              position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
+            });
+          }
+          case "judge": {
+            return CharacterStateJudging({
               direction: action.direction,
               phase: 1,
               position: clamp(characterState.position + action.direction, -arenaSize, arenaSize),
@@ -145,6 +171,34 @@ function advance(gameState: GameState, actions: Map<string, CharacterAction>): G
             throw new Error("impossible");
         }
       }
+      case "judging": {
+        switch (action.intent) {
+          case "nothing": {
+            switch (characterState.phase) {
+              case 1:
+                return CharacterStateJudging({
+                  phase: 2,
+                  direction: characterState.direction,
+                  position: clamp(characterState.position + characterState.direction, -arenaSize, arenaSize),
+                });
+              case 2:
+                return CharacterStateJudging({
+                  phase: 3,
+                  direction: characterState.direction,
+                  position: clamp(characterState.position + characterState.direction, -arenaSize, arenaSize),
+                });
+              case 3:
+                return CharacterStateStill({
+                  position: clamp(characterState.position, -arenaSize, arenaSize),
+                });
+              default:
+                throw new Error("impossible");
+            }
+          }
+          default:
+            throw new Error("impossible");
+        }
+      }
       default:
         throw new Error("impossible");
     }
@@ -158,7 +212,12 @@ function isHit(characterId: CharacterId, gameState: GameState) {
   const myself = gameState.characters.get(characterId)!;
   return gameState.characters.some((other) => {
     if (other.status == "attacking" && other.phase === 1) {
-      if (myself.position === other.position + other.direction) {
+      if (myself.position === other.position + 1 * other.direction) {
+        return true;
+      }
+    }
+    if (other.status == "judging" && (other.phase === 2 || other.phase === 3)) {
+      if (myself.position === other.position + 1 * other.direction || myself.position === other.position + 2 * other.direction) {
         return true;
       }
     }
@@ -166,7 +225,7 @@ function isHit(characterId: CharacterId, gameState: GameState) {
   });
 }
 
-function getGameStatus(gameState: GameState) {
+export function getGameStatus(gameState: GameState) {
   if (isHit("myself", gameState) && isHit("other", gameState)) {
     return "draw";
   } else if (isHit("myself", gameState)) {
@@ -233,6 +292,8 @@ function makeGraph() {
 
 const simulationGraph = makeGraph();
 
+// -----
+
 /**
  * A contracted version of the simulation graph with no-choice nodes removed.
  *
@@ -289,6 +350,8 @@ function flipCharacterState(state: CharacterState): CharacterState {
       return CharacterStateMoving({ position: -state.position, direction: -state.direction as Direction });
     case "attacking":
       return CharacterStateAttacking({ position: -state.position, phase: state.phase, direction: -state.direction as Direction });
+    case "judging":
+      return CharacterStateJudging({ position: -state.position, phase: state.phase, direction: -state.direction as Direction });
     default:
       return state.set("position", -state.position);
   }
@@ -306,6 +369,8 @@ function flipCharacterAction(action: CharacterAction): CharacterAction {
       return CharacterActionMove({ direction: -action.direction as Direction });
     case "attack":
       return CharacterActionAttack({ direction: -action.direction as Direction });
+    case "judge":
+      return CharacterActionJudge({ direction: -action.direction as Direction });
     default:
       return action;
   }
@@ -316,7 +381,7 @@ function flipActions(actions: Actions): Actions {
 }
 
 function characterFacingDirection(state: CharacterState): number {
-  return state.status === "moving" || state.status === "attacking" ? state.direction : 0;
+  return state.status === "moving" || state.status === "attacking" || state.status === "judging" ? state.direction : 0;
 }
 
 /**
@@ -378,41 +443,3 @@ if (
 }
 
 export const contractedSimulationGraph = contractGraphByChoice(contractGraphByPositioning(simulationGraph));
-
-function immutableJsToString(value: any) {
-  return value.toString().replaceAll('"', "'");
-}
-
-function toGML(graph: Map<GameState, Map<Actions, GameState>>): string {
-  const nodeIndex = Map([...graph.keys()].map((n, i) => [n, i]));
-
-  const nodesGML = [...nodeIndex.entries()]
-    .map(
-      ([node, i]) => `  node [
-    id ${i}
-    label "${immutableJsToString(node)}"
-    gameStatus "${getGameStatus(node)}"
-  ]`
-    )
-    .join("\n");
-
-  const edgesGML = [...graph.entries()]
-    .flatMap(([source, actions]) =>
-      [...actions.entries()].map(
-        ([action, target]) => `  edge [
-    source ${nodeIndex.get(source)}
-    target ${nodeIndex.get(target)}
-    label "${immutableJsToString(action)}"
-  ]`
-      )
-    )
-    .join("\n");
-
-  return `graph [
-  directed 1
-${nodesGML}
-${edgesGML}
-]`;
-}
-
-writeFileSync("game_graph.gml", toGML(contractedSimulationGraph));

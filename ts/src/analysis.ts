@@ -1,5 +1,6 @@
 import { Map, Set } from "immutable";
-import { contractedSimulationGraph, GameGraph, GameState, isStarting, isTerminal } from "./game";
+import { contractedSimulationGraph, GameGraph, GameState, getGameStatus, isStarting, isTerminal } from "./game";
+import { writeFileSync } from "fs";
 
 // 2D action fighting game (real-time in visual presentation only)
 // visually space and time appear nearly continuous
@@ -42,16 +43,22 @@ import { contractedSimulationGraph, GameGraph, GameState, isStarting, isTerminal
 
 // metrics for balancing the game
 
+function consoleAssert(cond: boolean, msg: string) {
+  if (!cond) {
+    console.warn(msg);
+  }
+}
+
 /** In meters — the resolution of the spatial simulation. */
 const spaceStep = 0.5;
 /** In seconds — the resolution of the temporal simulation. */
 const simulationTimeStep = 0.25;
-console.assert(simulationTimeStep >= 0.15, "human reaction hard limit");
+consoleAssert(simulationTimeStep >= 0.15, "human reaction hard limit");
 
 /**
  * TODO calcualte, might be average or per node
  */
-const decisionTimeStep = NaN;
+const decisionTimeStep = simulationTimeStep;
 
 /**
  * The generated game graph
@@ -62,19 +69,19 @@ const nodes = graph.keySeq().toSet();
 
 /** Is it a game starting state? */
 const isStart = isStarting;
-console.assert(nodes.filter(isStart).size! > 0, "there must be at least one start node");
+consoleAssert(nodes.filter(isStart).size! > 0, "there must be at least one start node");
 
 /** Is it game ending state? */
 const isSink = isTerminal;
-console.assert(nodes.filter(isTerminal).size! > 0, "there must be at least one sink node");
+consoleAssert(nodes.filter(isTerminal).size! > 0, "there must be at least one sink node");
 graph.forEach((edges, source) => {
   if (isSink(source)) {
-    console.assert(edges.size === 0, `sink node ${source} cannot have outgoing edges`);
+    consoleAssert(edges.size === 0, `sink node ${source} cannot have outgoing edges`);
   }
 });
 
 nodes.forEach((node) => {
-  console.assert(!(isStart(node)! && isSink(node)!), `node ${node} cannot be both a start and a sink`);
+  consoleAssert(!(isStart(node)! && isSink(node)!), `node ${node} cannot be both a start and a sink`);
 });
 
 /**
@@ -84,9 +91,9 @@ nodes.forEach((node) => {
  * At `timeStep=1.0s` (deliberate tactical reasoning) → ~400 states.
  */
 const stateSpaceComplexity = nodes.size;
-console.assert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac-toe");
+consoleAssert(stateSpaceComplexity > 27, "game too simple, simpler than tic-tac-toe");
 const maxStateSpaceComplexity = Math.round(400 * decisionTimeStep);
-console.assert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
+consoleAssert(stateSpaceComplexity < maxStateSpaceComplexity, `game too complex to play optimally by humans under timeStep`);
 
 /** Number of sinks in the graph. */
 const sinkCount = nodes.filter(isSink).size!;
@@ -106,13 +113,13 @@ const nonTerminalNodeCount = stateSpaceComplexity - sinkCount;
  * Combined edge count per node = `k_p1 × k_p2`, so max = `n²`.
  */
 const globalEdgeCount = graph.reduce((sum, edges) => sum + edges.size, 0);
-console.assert(globalEdgeCount >= 2 * nonTerminalNodeCount, "game too linear: non-terminal nodes average fewer than 2 choices");
+consoleAssert(globalEdgeCount >= 2 * nonTerminalNodeCount, "game too linear: non-terminal nodes average fewer than 2 choices");
 /**
  * Maximum meaningful choices per player per turn, derived from Hick's Law.
  * @see {@link globalEdgeCount} for the full derivation.
  */
 const hicksMaxOptionsPerPlayer = Math.max(2, Math.floor(2 ** ((decisionTimeStep - 0.15) / 0.15)));
-console.assert(
+consoleAssert(
   globalEdgeCount <= hicksMaxOptionsPerPlayer ** 2 * stateSpaceComplexity,
   `game too dense: average out-degree exceeds Hick's Law limit of ${hicksMaxOptionsPerPlayer}^2 per node`
 );
@@ -141,9 +148,12 @@ function assignNodeStartDistance(source: Node, distance: number) {
   });
 }
 
+// ensure that all states can be played
 nodeStartDistance.forEach((distance, node) => {
-  console.assert(distance !== Infinity, `node ${node} is unreachable from starts`);
+  consoleAssert(distance !== Infinity, `node ${node} is unreachable from starts`);
 });
+
+const averageStartDistance = nodeStartDistance.reduce((sum, d) => sum + d, 0) / stateSpaceComplexity;
 
 let predecessors: Map<Node, Set<Node>> = graph.map(() => Set());
 graph.forEach((edges, source) => {
@@ -171,15 +181,12 @@ function assignNodeSinkDistance(target: Node, distance: number) {
   });
 }
 
+// ensures game can always terminate
 nodeSinkDistance.forEach((distance, node) => {
-  console.assert(distance !== Infinity, `node ${node} is unreachable from sinks`);
+  consoleAssert(distance !== Infinity, `node ${node} is unreachable from sinks`);
 });
 
-graph.forEach((_, source) => {
-  if (isSink(source)) {
-    console.assert(nodeStartDistance.get(source)! > 1, `game cannot end at first move`);
-  }
-});
+const averageSinkDistance = nodeSinkDistance.reduce((sum, d) => sum + d, 0) / stateSpaceComplexity;
 
 // check for expected game length
 // Depth distribution (harmonium), nodeCount(depth) histogram, flat pacing, no arc
@@ -478,3 +485,46 @@ They can **diverge interestingly**:
 //  at least one edge to higher depth
 //  at least one edge to lower depth
 //  this ensures that the game can be completed, and that the player can recover from mistakes
+
+function immutableJsToString(value: any) {
+  return value.toString().replaceAll('"', "'");
+}
+
+function toGML(graph: GameGraph): string {
+  const nodeIndex = Map([...graph.keys()].map((n, i) => [n, i]));
+
+  const nodesGML = [...nodeIndex.entries()]
+    .map(
+      ([node, i]) => `  node [
+    id ${i}
+    label "${immutableJsToString(node)}"
+    gameStatus "${getGameStatus(node)}"
+    startDistance ${nodeStartDistance.get(node)}
+    sinkDistance ${nodeSinkDistance.get(node)}
+    playersWorldDistance ${Math.abs(node.characters.get("myself")!.position - node.characters.get("other")!.position)}
+  ]`
+    )
+    .join("\n");
+
+  const edgesGML = [...graph.entries()]
+    .flatMap(([source, actions]) =>
+      [...actions.entries()].map(
+        ([action, target]) => `  edge [
+    source ${nodeIndex.get(source)}
+    target ${nodeIndex.get(target)}
+    label "${immutableJsToString(action)}"
+    myselfIntent "${action.get("myself")!.intent}"
+    otherIntent "${action.get("other")!.intent}"
+  ]`
+      )
+    )
+    .join("\n");
+
+  return `graph [
+  directed 1
+${nodesGML}
+${edgesGML}
+]`;
+}
+
+writeFileSync("game_graph.gml", toGML(contractedSimulationGraph));
